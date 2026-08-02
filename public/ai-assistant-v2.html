@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIH - AI Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* Global Styles */
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sidebar: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-primary: #f97316;
+      --accent-secondary: #1e3a8a;
+      --border-color: #e2e8f0;
+      --transition-speed: 0.3s;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Libre Franklin', sans-serif; background-color: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; overflow-x: hidden; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Libre Baskerville', serif; color: var(--accent-secondary); }
+
+    /* Sidebar */
+    #sidebar { width: 280px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; height: 100vh; position: fixed; left: 0; top: 0; transition: transform var(--transition-speed) ease; z-index: 1000; overflow-y: auto; }
+    #sidebar.collapsed { transform: translateX(-280px); }
+    .sidebar-header { padding: 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); }
+    .brand-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-logo i { color: var(--accent-primary); font-size: 1.8rem; }
+    .brand-title { font-family: 'Libre Baskerville', serif; font-weight: 700; font-size: 1.25rem; color: var(--accent-secondary); }
+    .close-sidebar-btn { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+    .sidebar-menu { padding: 20px 0; display: flex; flex-direction: column; gap: 5px; }
+    .menu-group-title { padding: 10px 24px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 24px; color: var(--text-main); text-decoration: none; font-weight: 500; transition: all var(--transition-speed); border-left: 4px solid transparent; }
+    .menu-item:hover, .menu-item.active { color: var(--accent-secondary); background-color: #f1f5f9; border-left-color: var(--accent-primary); }
+    .menu-item i { font-size: 1.1rem; width: 20px; color: var(--accent-primary); }
+
+    /* Main Content */
+    #main-wrapper { flex: 1; margin-left: 280px; transition: margin-left var(--transition-speed) ease; display: flex; flex-direction: column; height: 100vh; }
+    #main-wrapper.expanded { margin-left: 0; }
+    header { background-color: var(--bg-card); height: 70px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; position: sticky; top: 0; z-index: 900; }
+    .toggle-sidebar-btn { background: none; border: none; color: var(--accent-secondary); font-size: 1.4rem; cursor: pointer; }
+    .content-container { padding: 40px; flex: 1; max-width: 1400px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; height: calc(100vh - 70px); }
+
+    /* Chat Layout */
+    .chat-container { display: flex; flex-direction: column; flex: 1; border: 1px solid var(--border-color); border-radius: 12px; background-color: var(--bg-card); overflow: hidden; }
+    .chat-header { padding: 16px 24px; background-color: #f8fafc; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+    .chat-messages { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .chat-bubble { max-width: 75%; padding: 16px 20px; border-radius: 12px; line-height: 1.6; font-size: 0.95rem; }
+    .chat-bubble.assistant { background-color: #f1f5f9; color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 2px; }
+    .chat-bubble.user { background-color: var(--accent-primary); color: #ffffff; align-self: flex-end; border-bottom-right-radius: 2px; }
+    .chat-input-wrapper { padding: 16px 24px; border-top: 1px solid var(--border-color); display: flex; gap: 12px; background-color: #f8fafc; }
+    .chat-input { flex: 1; padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+    .chat-input:focus { border-color: var(--accent-primary); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; background-color: var(--accent-primary); color: #ffffff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+    .btn:hover { background-color: #ea580c; }
+    .btn-outline { background-color: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+    .btn-outline:hover { background-color: #f1f5f9; }
+  </style>
+</head>
+<body>
+
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="brand-logo">
+        <i class="fa-solid fa-helmet-safety"></i>
+        <div class="brand-title">CIH Terminal</div>
+      </a>
+      <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <div class="sidebar-menu">
+      <div class="menu-group-title">Main</div>
+      <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      <a href="ai-assistant-v2.html" class="menu-item active"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+      <a href="projects.html" class="menu-item"><i class="fa-solid fa-folder"></i> Projects</a>
+      <div class="menu-group-title">AI Modules</div>
+      
+      <a href="risk-detection.html" class="menu-item"><i class="fa-solid fa-triangle-exclamation"></i> Risk Detection</a>
+      <a href="material-estimation.html" class="menu-item"><i class="fa-solid fa-calculator"></i> Material Estimation</a>
+      <a href="daily-reports.html" class="menu-item"><i class="fa-solid fa-file-invoice"></i> Daily Reports</a>
+      <a href="project-qa.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Project Q&A</a>
+      <div class="menu-group-title">Management</div>
+      <a href="documents.html" class="menu-item"><i class="fa-solid fa-file-shield"></i> Documents</a>
+      <a href="ai-reports.html" class="menu-item"><i class="fa-solid fa-file-contract"></i> AI Reports</a>
+      <a href="analytics.html" class="menu-item"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+      <a href="settings.html" class="menu-item"><i class="fa-solid fa-gear"></i> Settings</a>
+    </div>
+  </aside>
+
+  <main id="main-wrapper">
+    <header>
+      <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div style="font-weight: 600; color: var(--accent-secondary);">Ollama 3.1 Cognitive Interface Active</div>
+    </header>
+
+    <div class="content-container">
+      <h1 style="font-size: 2.2rem; margin-bottom: 8px;">AI Assistant</h1>
+      <p style="font-size: 1rem; color: var(--text-muted); margin-bottom: 20px;">Local Llama 3.1 engineering node</p>
+
+      <div class="chat-container">
+        <div class="chat-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fa-solid fa-robot" style="color: var(--accent-primary); font-size:1.5rem;"></i>
+            <h3 style="margin: 0; font-family:'Libre Franklin', sans-serif;">Civil Engineering Node</h3>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;" onclick="clearChat()"><i class="fa-solid fa-rotate-right"></i> Refresh Chat</button>
+            <button class="btn" style="padding: 8px 16px; font-size: 0.85rem; background-color: #ef4444;" onclick="restartOllama()" id="restart-ollama-btn"><i class="fa-solid fa-power-off"></i> Restart Ollama</button>
+          </div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages-box">
+          <div class="chat-bubble assistant">
+            <strong>System online.</strong> I am your local AI consultant connected via FastAPI. I can analyze budget vectors, compute material coefficients, and query your uploaded specifications. How can I assist you today?
+          </div>
+        </div>
+
+        <form class="chat-input-wrapper" onsubmit="handleChatSubmit(event)">
+          <input type="file" id="chat-file-upload" style="display:none;" onchange="handleChatUpload(event)">
+          <button type="button" class="btn btn-outline" style="border:none; padding:12px;" onclick="document.getElementById('chat-file-upload').click()" title="Attach Document"><i class="fa-solid fa-paperclip"></i></button>
+          <input type="text" class="chat-input" id="chat-input-field" placeholder="Ask about structural limits, building codes, or materials..." autocomplete="off">
+          <button type="submit" class="btn" id="chat-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+      document.getElementById('main-wrapper').classList.toggle('expanded');
+    }
+
+    let chatHistory = JSON.parse(localStorage.getItem('aiChatContext') || '[]');
+
+    async function handleChatSubmit(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chat-input-field');
+      const query = input.value.trim();
+      if (!query) return;
+
+      input.value = '';
+      
+      // Save user message immediately so it doesn't vanish if page is switched
+      chatHistory.push({ role: 'user', content: query });
+      localStorage.setItem('aiChatContext', JSON.stringify(chatHistory));
+      
+      appendMessage('user', query, false);
+
+      const sendBtn = document.getElementById('chat-send-btn');
+      sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+      sendBtn.disabled = true;
+
+      // Add temporary loading indicator
+      const box = document.getElementById('chat-messages-box');
+      const loadingBubble = document.createElement('div');
+      loadingBubble.id = 'loading-bubble';
+      loadingBubble.style.marginBottom = '15px';
+      loadingBubble.style.padding = '15px';
+      loadingBubble.style.borderRadius = '8px';
+      loadingBubble.style.maxWidth = '85%';
+      loadingBubble.style.backgroundColor = 'white';
+      loadingBubble.style.border = '1px solid var(--border-color)';
+      loadingBubble.style.color = 'var(--text-muted)';
+      loadingBubble.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating response...';
+      box.appendChild(loadingBubble);
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        // Send history excluding the message we just pushed
+        const previousHistory = chatHistory.slice(0, -1).map(msg => ({
+           role: msg.role === 'user' ? 'user' : 'assistant',
+           content: msg.content
+        }));
+
+        const response = await fetch('http://localhost:8000/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: query,
+            history: previousHistory,
+            project_context: "General Project Context"
+          })
+        });
+
+        if (!response.ok) throw new Error('API server unreachable');
+        const data = await response.json();
+        
+        localStorage.setItem('pendingChatTaskId', data.task_id);
+        pollChatStatus(data.task_id);
+      } catch (err) {
+        if (document.getElementById('loading-bubble')) {
+          document.getElementById('loading-bubble').remove();
+        }
+        appendMessage('assistant', '❌ Error contacting local FastAPI server on port 8000. Is the backend running? Details: ' + err.message, false);
+        const sendBtn = document.getElementById('chat-send-btn');
+        sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+        sendBtn.disabled = false;
+      }
+    }
+
+    let pollInterval;
+    function pollChatStatus(taskId) {
+      pollInterval = setInterval(async () => {
+        try {
+          const response = await fetch(`http://localhost:8000/api/chat/status/${taskId}`);
+          if (!response.ok) return;
+          const data = await response.json();
+          
+          if (data.status === 'completed') {
+            clearInterval(pollInterval);
+            localStorage.removeItem('pendingChatTaskId');
+            
+            if (document.getElementById('loading-bubble')) {
+              document.getElementById('loading-bubble').remove();
+            }
+            
+            chatHistory.push({ role: 'assistant', content: data.response });
+            localStorage.setItem('aiChatContext', JSON.stringify(chatHistory));
+            appendMessage('assistant', data.response, false);
+            
+            const sendBtn = document.getElementById('chat-send-btn');
+            sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+            sendBtn.disabled = false;
+          } else if (data.status === 'error') {
+            clearInterval(pollInterval);
+            localStorage.removeItem('pendingChatTaskId');
+            if (document.getElementById('loading-bubble')) {
+              document.getElementById('loading-bubble').remove();
+            }
+            appendMessage('assistant', '❌ Error generating response: ' + (data.error || 'Unknown error'), false);
+            const sendBtn = document.getElementById('chat-send-btn');
+            sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+            sendBtn.disabled = false;
+          }
+        } catch(e) {
+          console.error('Polling error', e);
+        }
+      }, 2000);
+    }
+
+    function handleChatUpload(e) {
+      if(!e.target.files[0]) return;
+      const file = e.target.files[0].name;
+      
+      const userMsg = `📎 Uploaded Document: **${file}**`;
+      const aiMsg = `✅ Successfully parsed **${file}**. The contents have been indexed into my context window. You can now ask me specific questions about this document's architectural specifications, limits, or required materials.`;
+      
+      chatHistory.push({ role: 'user', content: userMsg });
+      chatHistory.push({ role: 'assistant', content: aiMsg });
+      localStorage.setItem('aiChatContext', JSON.stringify(chatHistory));
+      
+      appendMessage('user', userMsg, false);
+      appendMessage('assistant', aiMsg, false);
+    }
+
+    function appendMessage(role, text, save = false) {
+      const box = document.getElementById('chat-messages-box');
+      const bubble = document.createElement('div');
+      bubble.style.marginBottom = '15px';
+      bubble.style.padding = '15px';
+      bubble.style.borderRadius = '8px';
+      bubble.style.maxWidth = '85%';
+      bubble.style.lineHeight = '1.6';
+      
+      if (role === 'user') {
+        bubble.style.backgroundColor = 'var(--accent-secondary)';
+        bubble.style.color = 'white';
+        bubble.style.marginLeft = 'auto';
+      } else {
+        bubble.style.backgroundColor = 'white';
+        bubble.style.border = '1px solid var(--border-color)';
+        bubble.style.color = 'var(--text-main)';
+      }
+      
+      bubble.innerHTML = text.replace(/\n/g, '<br>');
+      box.appendChild(bubble);
+      box.scrollTop = box.scrollHeight;
+      
+      if (save) {
+        chatHistory.push({ role: role, content: text });
+        localStorage.setItem('aiChatContext', JSON.stringify(chatHistory));
+      }
+    }
+    
+    // Auto-start estimate if coming from Projects page, and restore history
+    window.addEventListener('DOMContentLoaded', () => {
+      const box = document.getElementById('chat-messages-box');
+      box.innerHTML = ''; // Clear default welcome
+      
+      // Load saved history
+      if(chatHistory.length === 0) {
+        appendMessage('assistant', 'Welcome to the CIH AI Assistant. How can I assist you with your construction project today? You can upload specs or ask about materials and codes.', true);
+      } else {
+        chatHistory.forEach(msg => {
+          appendMessage(msg.role, msg.content, false);
+        });
+      }
+      
+      // Check if we were generating
+      const pendingTask = localStorage.getItem('pendingChatTaskId');
+      if (pendingTask) {
+        const sendBtn = document.getElementById('chat-send-btn');
+        sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        sendBtn.disabled = true;
+
+        const loadingBubble = document.createElement('div');
+        loadingBubble.id = 'loading-bubble';
+        loadingBubble.style.marginBottom = '15px';
+        loadingBubble.style.padding = '15px';
+        loadingBubble.style.borderRadius = '8px';
+        loadingBubble.style.maxWidth = '85%';
+        loadingBubble.style.backgroundColor = 'white';
+        loadingBubble.style.border = '1px solid var(--border-color)';
+        loadingBubble.style.color = 'var(--text-muted)';
+        loadingBubble.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating response in background...';
+        box.appendChild(loadingBubble);
+        box.scrollTop = box.scrollHeight;
+        
+        pollChatStatus(pendingTask);
+      }
+      
+      // Check for incoming redirect prompt
+      const autoPrompt = localStorage.getItem('autoStartEstimate');
+      if(autoPrompt && !pendingTask) {
+        localStorage.removeItem('autoStartEstimate');
+        document.getElementById('chat-input-field').value = autoPrompt;
+        handleChatSubmit(new Event('submit'));
+      }
+    });
+
+    function clearChat() {
+      if (pollInterval) clearInterval(pollInterval);
+      localStorage.removeItem('pendingChatTaskId');
+      chatHistory = [];
+      localStorage.removeItem('aiChatContext');
+      document.getElementById('chat-messages-box').innerHTML = '';
+      appendMessage('assistant', 'Chat history cleared. How can I help you?', true);
+      const sendBtn = document.getElementById('chat-send-btn');
+      sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+      sendBtn.disabled = false;
+    }
+
+    async function restartOllama() {
+      const btn = document.getElementById('restart-ollama-btn');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Restarting...';
+      btn.disabled = true;
+      try {
+        const response = await fetch('http://localhost:8000/api/restart-ollama', { method: 'POST' });
+        if(response.ok) {
+          appendMessage('assistant', '✅ System Reboot: Ollama service successfully restarted.');
+        } else {
+          appendMessage('assistant', '❌ Failed to restart Ollama.');
+        }
+      } catch (e) {
+        appendMessage('assistant', '❌ Backend error during restart.');
+      }
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>

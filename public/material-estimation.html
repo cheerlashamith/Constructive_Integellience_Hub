@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIH - Material Estimation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sidebar: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-primary: #f97316;
+      --accent-secondary: #1e3a8a;
+      --border-color: #e2e8f0;
+      --transition-speed: 0.3s;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Libre Franklin', sans-serif; background-color: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; overflow-x: hidden; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Libre Baskerville', serif; color: var(--accent-secondary); }
+    #sidebar { width: 280px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; height: 100vh; position: fixed; left: 0; top: 0; transition: transform var(--transition-speed) ease; z-index: 1000; overflow-y: auto; }
+    #sidebar.collapsed { transform: translateX(-280px); }
+    .sidebar-header { padding: 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); }
+    .brand-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-logo i { color: var(--accent-primary); font-size: 1.8rem; }
+    .brand-title { font-family: 'Libre Baskerville', serif; font-weight: 700; font-size: 1.25rem; color: var(--accent-secondary); }
+    .close-sidebar-btn { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+    .sidebar-menu { padding: 20px 0; display: flex; flex-direction: column; gap: 5px; }
+    .menu-group-title { padding: 10px 24px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 24px; color: var(--text-main); text-decoration: none; font-weight: 500; transition: all var(--transition-speed); border-left: 4px solid transparent; }
+    .menu-item:hover, .menu-item.active { color: var(--accent-secondary); background-color: #f1f5f9; border-left-color: var(--accent-primary); }
+    .menu-item i { font-size: 1.1rem; width: 20px; color: var(--accent-primary); }
+    #main-wrapper { flex: 1; margin-left: 280px; transition: margin-left var(--transition-speed) ease; display: flex; flex-direction: column; min-height: 100vh; }
+    #main-wrapper.expanded { margin-left: 0; }
+    header { background-color: var(--bg-card); height: 70px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; position: sticky; top: 0; z-index: 900; }
+    .toggle-sidebar-btn { background: none; border: none; color: var(--accent-secondary); font-size: 1.4rem; cursor: pointer; }
+    .content-container { padding: 40px; flex: 1; max-width: 1400px; width: 100%; margin: 0 auto; }
+    
+    .card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .row { display: flex; flex-wrap: wrap; margin: 0 -10px; gap: 20px;}
+    .col { flex: 1; padding: 0 10px; min-width: 300px; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
+    .form-control { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; }
+    .btn { padding: 12px 24px; background-color: var(--accent-primary); color: white; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; display: inline-flex; gap:8px; align-items: center;}
+    .btn:hover { background-color: #ea580c; }
+    .btn-outline { background-color: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+    .btn-outline:hover { background-color: #f1f5f9; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    th { background-color: #f8fafc; font-weight: 700; color: var(--accent-secondary); text-transform: uppercase; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="brand-logo">
+        <i class="fa-solid fa-helmet-safety"></i>
+        <div class="brand-title">CIH Terminal</div>
+      </a>
+      <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <div class="sidebar-menu">
+      <div class="menu-group-title">Main</div>
+      <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      <a href="ai-assistant-v2.html" class="menu-item"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+      <a href="projects.html" class="menu-item"><i class="fa-solid fa-folder"></i> Projects</a>
+      <div class="menu-group-title">AI Modules</div>
+      
+      <a href="risk-detection.html" class="menu-item"><i class="fa-solid fa-triangle-exclamation"></i> Risk Detection</a>
+      <a href="material-estimation.html" class="menu-item active"><i class="fa-solid fa-calculator"></i> Material Estimation</a>
+      <a href="daily-reports.html" class="menu-item"><i class="fa-solid fa-file-invoice"></i> Daily Reports</a>
+      <a href="project-qa.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Project Q&A</a>
+      <div class="menu-group-title">Management</div>
+      <a href="documents.html" class="menu-item"><i class="fa-solid fa-file-shield"></i> Documents</a>
+      <a href="ai-reports.html" class="menu-item"><i class="fa-solid fa-file-contract"></i> AI Reports</a>
+      <a href="analytics.html" class="menu-item"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+      <a href="settings.html" class="menu-item"><i class="fa-solid fa-gear"></i> Settings</a>
+    </div>
+  </aside>
+
+  <main id="main-wrapper">
+    <header>
+      <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div style="font-weight: 600; color: var(--accent-secondary);">Dynamic Quantities Active</div>
+    </header>
+
+    <div class="content-container">
+      <h1 style="font-size: 2.2rem; margin-bottom: 8px;">Material Estimation</h1>
+      <p style="font-size: 1rem; color: var(--text-muted); margin-bottom: 30px;">Civil engineering takeoff vectors</p>
+
+      <div class="card" style="border-left: 4px solid var(--accent-primary);">
+        <h3 style="margin-bottom: 20px;">Project Parameters</h3>
+        <div class="row">
+          <div class="col"><div class="form-group"><label class="form-label">Built Area (sqft)</label><input type="number" id="area" class="form-control" value="2500" oninput="calculate()"></div></div>
+          <div class="col"><div class="form-group"><label class="form-label">Floors</label><input type="number" id="floors" class="form-control" value="2" oninput="calculate()"></div></div>
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label">Structure Type</label>
+              <select id="type" class="form-control" onchange="calculate()">
+                <option value="Villa">Villa</option>
+                <option value="Commercial">Commercial</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 20px;">Estimated Quantities</h3>
+        <table>
+          <thead>
+            <tr><th>Material</th><th>Calculated Quantity</th><th>Standard Price ($/unit)</th><th>Subtotal ($)</th></tr>
+          </thead>
+          <tbody id="materials-table"></tbody>
+        </table>
+        
+        <div style="margin-top: 20px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-outline" onclick="downloadCSV()"><i class="fa-solid fa-download"></i> Export CSV</button>
+            <button class="btn" style="background-color: var(--accent-secondary);" onclick="aiValueEngineering()" id="ai-value-btn"><i class="fa-solid fa-microchip"></i> AI Value Engineering</button>
+          </div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent-secondary)">
+            Grand Total: $<span id="materials-total">0</span>
+          </div>
+        </div>
+        <div id="ai-value-result" style="margin-top: 20px; padding: 15px; border-radius: 6px; background-color: #f8fafc; font-size: 0.95rem; display:none; border-left: 4px solid var(--accent-secondary);"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+      document.getElementById('main-wrapper').classList.toggle('expanded');
+    }
+
+    const prices = { "Cement": 8.00, "Sand": 25.00, "Bricks": 0.50, "Steel": 800.00, "Aggregate": 30.00, "Tiles": 3.50, "Paint": 12.00 };
+
+    function calculate() {
+      const area = parseFloat(document.getElementById('area').value) || 0;
+      const floors = parseInt(document.getElementById('floors').value) || 0;
+      const type = document.getElementById('type').value;
+      const mult = type === 'Villa' ? 1.20 : 1.40;
+      
+      const items = [
+        { name: "Cement", qty: (area * 0.4 * floors * mult).toFixed(0), unit: "bags", price: prices.Cement },
+        { name: "Steel", qty: (area * 4 * floors * mult / 1000).toFixed(2), unit: "tons", price: prices.Steel },
+        { name: "Sand", qty: (area * 1.2 * floors * mult / 20).toFixed(0), unit: "tons", price: prices.Sand },
+        { name: "Bricks", qty: (area * 12 * floors * mult).toFixed(0), unit: "pcs", price: prices.Bricks },
+        { name: "Aggregate", qty: (area * 1.5 * floors * mult / 20).toFixed(0), unit: "tons", price: prices.Aggregate },
+        { name: "Tiles", qty: (area * 1.1 * floors).toFixed(0), unit: "sqft", price: prices.Tiles },
+        { name: "Paint", qty: (area * 0.8 * floors).toFixed(0), unit: "liters", price: prices.Paint }
+      ];
+
+      const tbody = document.getElementById('materials-table');
+      tbody.innerHTML = '';
+      let total = 0;
+      
+      items.forEach(item => {
+        const sub = item.qty * item.price;
+        total += sub;
+        tbody.innerHTML += `<tr>
+          <td><strong>${item.name}</strong></td>
+          <td>${item.qty} ${item.unit}</td>
+          <td>$${item.price.toFixed(2)}</td>
+          <td>$${sub.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+        </tr>`;
+      });
+      document.getElementById('materials-total').innerText = total.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
+    }
+
+    function downloadCSV() {
+      const csvRows = [["Material", "Quantity", "Price", "Subtotal"]];
+      document.querySelectorAll('#materials-table tr').forEach(r => {
+        const cols = r.querySelectorAll('td');
+        csvRows.push([cols[0].innerText, cols[1].innerText, cols[2].innerText, cols[3].innerText.replace(/,/g, '')]);
+      });
+      const link = document.createElement("a");
+      link.href = encodeURI("data:text/csv;charset=utf-8," + csvRows.map(e => e.join(",")).join("\n"));
+      link.download = `Material_Takeoff.csv`;
+      link.click();
+    }
+    
+    async function aiValueEngineering() {
+      const btn = document.getElementById('ai-value-btn');
+      const res = document.getElementById('ai-value-result');
+      const total = document.getElementById('materials-total').innerText;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+      btn.disabled = true;
+      res.style.display = 'block';
+      res.innerHTML = "Consulting Ollama Engineering Model...";
+      try {
+        const response = await fetch('http://localhost:8000/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `The current estimated total material cost is $${total}. Suggest exactly two value engineering ideas to reduce this cost by 5-10% without compromising structural integrity. Format as a bulleted list.`,
+            history: [],
+            project_context: document.getElementById('type').value + " project, Area: " + document.getElementById('area').value + " sqft, Floors: " + document.getElementById('floors').value
+          })
+        });
+        if (response.ok) {
+          const data = await response.json();
+          res.innerHTML = "<strong><i class='fa-solid fa-lightbulb' style='color:#eab308;'></i> Value Engineering Suggestions:</strong><br><br>" + data.response.replace(/\n/g, '<br>');
+        }
+      } catch(e) {
+        res.innerHTML = "❌ Failed to connect to Ollama Backend.";
+      }
+      btn.innerHTML = '<i class="fa-solid fa-microchip"></i> AI Value Engineering';
+      btn.disabled = false;
+    }
+
+    window.onload = calculate;
+  </script>
+</body>
+</html>

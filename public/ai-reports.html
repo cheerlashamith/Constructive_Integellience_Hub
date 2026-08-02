@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIH - AI Reports</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root { --bg-main:#f8fafc; --bg-card:#ffffff; --bg-sidebar:#ffffff; --text-main:#0f172a; --text-muted:#64748b; --accent-primary:#f97316; --accent-secondary:#1e3a8a; --border-color:#e2e8f0; --transition-speed:0.3s; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Libre Franklin',sans-serif; background-color:var(--bg-main); color:var(--text-main); display:flex; min-height:100vh; overflow-x:hidden; }
+    h1,h2,h3,h4,h5,h6 { font-family:'Libre Baskerville',serif; color:var(--accent-secondary); }
+    #sidebar { width:280px; background-color:var(--bg-sidebar); border-right:1px solid var(--border-color); display:flex; flex-direction:column; height:100vh; position:fixed; left:0; top:0; transition:transform var(--transition-speed) ease; z-index:1000; overflow-y:auto; }
+    #sidebar.collapsed { transform:translateX(-280px); }
+    .sidebar-header { padding:24px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border-color); }
+    .brand-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .brand-logo i { color:var(--accent-primary); font-size:1.8rem; }
+    .brand-title { font-family:'Libre Baskerville',serif; font-weight:700; font-size:1.25rem; color:var(--accent-secondary); }
+    .close-sidebar-btn { background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer; }
+    .sidebar-menu { padding:20px 0; display:flex; flex-direction:column; gap:5px; }
+    .menu-group-title { padding:10px 24px; font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+    .menu-item { display:flex; align-items:center; gap:12px; padding:12px 24px; color:var(--text-main); text-decoration:none; font-weight:500; transition:all var(--transition-speed); border-left:4px solid transparent; }
+    .menu-item:hover, .menu-item.active { color:var(--accent-secondary); background-color:#f1f5f9; border-left-color:var(--accent-primary); }
+    .menu-item i { font-size:1.1rem; width:20px; color:var(--accent-primary); }
+    #main-wrapper { flex:1; margin-left:280px; transition:margin-left var(--transition-speed) ease; display:flex; flex-direction:column; min-height:100vh; }
+    #main-wrapper.expanded { margin-left:0; }
+    header { background-color:var(--bg-card); height:70px; border-bottom:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between; padding:0 30px; position:sticky; top:0; z-index:900; }
+    .toggle-sidebar-btn { background:none; border:none; color:var(--accent-secondary); font-size:1.4rem; cursor:pointer; }
+    .content-container { padding:40px; flex:1; max-width:1400px; width:100%; margin:0 auto; }
+    .card { background-color:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:24px; margin-bottom:24px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+    .btn { padding:12px 24px; background-color:var(--accent-primary); color:white; border:none; border-radius:6px; font-weight:700; cursor:pointer; margin-top: 10px;}
+  </style>
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="sidebar-header"><a href="index.html" class="brand-logo"><i class="fa-solid fa-helmet-safety"></i><div class="brand-title">CIH Terminal</div></a><button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="sidebar-menu">
+      <div class="menu-group-title">Main</div>
+      <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      <a href="ai-assistant-v2.html" class="menu-item"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+      <a href="projects.html" class="menu-item"><i class="fa-solid fa-folder"></i> Projects</a>
+      <div class="menu-group-title">AI Modules</div>
+      
+      <a href="risk-detection.html" class="menu-item"><i class="fa-solid fa-triangle-exclamation"></i> Risk Detection</a>
+      <a href="material-estimation.html" class="menu-item"><i class="fa-solid fa-calculator"></i> Material Estimation</a>
+      <a href="daily-reports.html" class="menu-item"><i class="fa-solid fa-file-invoice"></i> Daily Reports</a>
+      <a href="project-qa.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Project Q&A</a>
+      <div class="menu-group-title">Management</div>
+      <a href="documents.html" class="menu-item"><i class="fa-solid fa-file-shield"></i> Documents</a>
+      <a href="ai-reports.html" class="menu-item active"><i class="fa-solid fa-file-contract"></i> AI Reports</a>
+      <a href="analytics.html" class="menu-item"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+      <a href="settings.html" class="menu-item"><i class="fa-solid fa-gear"></i> Settings</a>
+    </div>
+  </aside>
+  <main id="main-wrapper">
+    <header><button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button><div style="font-weight:600; color:var(--accent-secondary);">Report Generator Active</div></header>
+    <div class="content-container">
+      <h1 style="font-size:2.2rem; margin-bottom:8px;">AI Executive Reports</h1>
+      <p style="font-size:1rem; color:var(--text-muted); margin-bottom:30px;">View and generate comprehensive multi-page summaries using Llama 3.1</p>
+      
+      <div class="card" style="margin-bottom: 30px;">
+        <h3 style="margin-bottom: 20px;">Generate New Report</h3>
+        <div class="form-group" style="margin-bottom: 20px; max-width: 500px;">
+          <label style="display:block; font-weight:600; margin-bottom:8px; color:var(--accent-secondary);"><i class="fa-solid fa-folder-open"></i> Select or Enter Project Name</label>
+          <div style="display:flex; gap:10px;">
+            <select id="project-select" onchange="toggleProjectInput()" style="padding:12px; border:1px solid var(--border-color); border-radius:6px; background-color:white; color:var(--text-main); font-family:inherit; font-size:0.95rem; flex:1;">
+              <option value="Villa Construction Project">Villa Construction Project</option>
+              <option value="Riverside Commercial Complex">Riverside Commercial Complex</option>
+              <option value="Highway Expansion A-1">Highway Expansion A-1</option>
+              <option value="custom">-- Create Custom Project Name --</option>
+            </select>
+            <input type="text" id="custom-project-input" placeholder="Enter custom project name..." style="display:none; padding:12px; border:1px solid var(--border-color); border-radius:6px; font-family:inherit; font-size:0.95rem; flex:1;">
+          </div>
+        </div>
+        <button class="btn" onclick="generate()" id="gen-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate Executive Summary</button>
+        <div id="status" style="margin-top:20px; color:var(--text-main); font-weight:600; display:none;"></div>
+        <div id="report-box" style="margin-top:20px; padding:20px; border:1px solid var(--border-color); border-radius:8px; background-color:var(--bg-main); display:none; line-height: 1.6;"></div>
+      </div>
+      
+      <h3 style="margin-bottom: 15px; color: var(--accent-secondary);"><i class="fa-solid fa-folder"></i> Saved Reports</h3>
+      <div id="saved-reports-container">
+        <!-- Reports loaded via JS -->
+      </div>
+    </div>
+  </main>
+  <script>
+    function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('main-wrapper').classList.toggle('expanded');}
+    
+    function toggleProjectInput() {
+      const select = document.getElementById('project-select');
+      const input = document.getElementById('custom-project-input');
+      if (select.value === 'custom') {
+        input.style.display = 'block';
+        input.required = true;
+      } else {
+        input.style.display = 'none';
+        input.required = false;
+        input.value = '';
+      }
+    }
+
+    function loadSavedReports() {
+      const container = document.getElementById('saved-reports-container');
+      const reports = JSON.parse(localStorage.getItem('aiReports') || '[]');
+      
+      if(reports.length === 0) {
+        container.innerHTML = '<div class="card"><p style="color:var(--text-muted);">No reports saved yet. Generate one above or use the Projects Material Estimator.</p></div>';
+        return;
+      }
+      
+      let html = '';
+      reports.forEach(r => {
+        html += `<div class="card" style="border-left: 4px solid var(--accent-primary); position: relative;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+            <h4 style="margin:0; font-family:'Libre Baskerville', serif; color:var(--accent-secondary);">${r.title || 'Executive Summary'}</h4>
+            <div style="display:flex; align-items:center; gap: 10px;">
+              <span style="font-size:0.85rem; color:var(--text-muted);"><i class="fa-regular fa-clock"></i> ${r.date}</span>
+              <button onclick="downloadReportPDF(${r.id})" class="btn" style="margin:0; padding:6px 12px; font-size:0.85rem; background-color:var(--accent-secondary); display:inline-flex; align-items:center; gap:6px;"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+              <button onclick="deleteReport(${r.id})" class="btn" style="margin:0; padding:6px 12px; font-size:0.85rem; background-color:#ef4444; display:inline-flex; align-items:center; gap:6px;"><i class="fa-solid fa-trash"></i> Delete</button>
+            </div>
+          </div>
+          <div style="line-height:1.6; font-size:0.95rem; white-space: pre-wrap; background-color:var(--bg-main); padding:15px; border-radius:6px; border:1px solid var(--border-color);">${r.content}</div>
+        </div>`;
+      });
+      container.innerHTML = html;
+    }
+    
+    function deleteReport(id) {
+      if(!confirm('Are you sure you want to delete this report?')) return;
+      let reports = JSON.parse(localStorage.getItem('aiReports') || '[]');
+      reports = reports.filter(r => r.id !== id);
+      localStorage.setItem('aiReports', JSON.stringify(reports));
+      loadSavedReports();
+    }
+
+    function downloadReportPDF(id) {
+      const reports = JSON.parse(localStorage.getItem('aiReports') || '[]');
+      const r = reports.find(item => item.id === id);
+      if(!r) return;
+      
+      const element = document.createElement('div');
+      element.style.padding = '40px';
+      element.style.fontFamily = "'Libre Franklin', sans-serif";
+      element.style.color = '#0f172a';
+      element.style.backgroundColor = '#ffffff';
+      
+      // Convert markdown headers and bolding to styled HTML sections in PDF
+      let formattedContent = r.content
+        .replace(/### (.*)/g, '<h4 style="color:#1e3a8a; font-family:\'Libre Baskerville\', serif; margin-top:20px; margin-bottom:10px; font-size:16px;">$1</h4>')
+        .replace(/## (.*)/g, '<h3 style="color:#1e3a8a; font-family:\'Libre Baskerville\', serif; margin-top:25px; margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:5px; font-size:18px;">$1</h3>')
+        .replace(/# (.*)/g, '<h2 style="color:#1e3a8a; font-family:\'Libre Baskerville\', serif; margin-top:30px; margin-bottom:15px; font-size:22px;">$1</h2>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+      element.innerHTML = `
+        <div style="border-bottom: 2px solid #1e3a8a; padding-bottom: 15px; margin-bottom: 30px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h1 style="color:#1e3a8a; font-family:'Libre Baskerville', serif; margin:0; font-size:24px; font-weight:700;">CIH Terminal</h1>
+            <p style="color:#f97316; font-weight:bold; margin:5px 0 0 0; text-transform:uppercase; letter-spacing:1px; font-size:12px;">AI Executive Report</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="margin:0; font-size:12px; color:#64748b;">Generated: ${r.date}</p>
+          </div>
+        </div>
+        <h2 style="font-family:'Libre Baskerville', serif; color:#1e3a8a; margin-top: 0; margin-bottom:20px; font-size:20px; border-bottom: 1px solid #1e3a8a; padding-bottom: 10px;">${r.title}</h2>
+        <div style="line-height:1.7; font-size:14px; color:#334155; white-space: pre-wrap;">${formattedContent}</div>
+        <div style="margin-top:60px; border-top:1px solid #e2e8f0; padding-top:15px; text-align:center; font-size:11px; color:#94a3b8; font-style:italic;">
+          This is an AI-generated telemetry summary from CIH Terminal. Confidential.
+        </div>
+      `;
+      
+      const opt = {
+        margin:       [15, 15, 15, 15],
+        filename:     `${r.title.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '')}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      
+      html2pdf().set(opt).from(element).save();
+    }
+    
+    window.addEventListener('DOMContentLoaded', loadSavedReports);
+    async function generate() {
+      const btn = document.getElementById('gen-btn');
+      const status = document.getElementById('status');
+      const reportBox = document.getElementById('report-box');
+      
+      const projectSelect = document.getElementById('project-select');
+      let projectName = projectSelect.value;
+      if (projectName === 'custom') {
+        projectName = document.getElementById('custom-project-input').value.trim();
+        if (!projectName) {
+          alert('Please enter a project name.');
+          return;
+        }
+      }
+      
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating Report via Ollama...';
+      btn.disabled = true;
+      status.style.display = 'block';
+      status.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Compiling telemetry data and generating report for "${projectName}" via Ollama...`;
+      reportBox.style.display = 'none';
+
+      try {
+        const response = await fetch('http://localhost:8000/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `Generate a brief executive summary report for the construction project "${projectName}". Include sections for: Overview, Current Status, and Financial Outlook. Format the response cleanly.`,
+            history: [],
+            project_context: `End-of-month construction executive report for project ${projectName}.`
+          })
+        });
+        if (response.ok) {
+          const data = await response.json();
+          status.innerHTML = '<span style="color:#16a34a;"><i class="fa-solid fa-check"></i> Report generated and saved successfully.</span>';
+          
+          // Save report to localStorage
+          const reports = JSON.parse(localStorage.getItem('aiReports') || '[]');
+          const newReport = {
+            id: Date.now(),
+            projectName: projectName,
+            title: `Executive Report - ${projectName}`,
+            date: new Date().toLocaleString(),
+            content: data.response
+          };
+          reports.unshift(newReport);
+          localStorage.setItem('aiReports', JSON.stringify(reports));
+          
+          // Refresh the list
+          loadSavedReports();
+          
+          // Show generated report box with a direct download button
+          reportBox.style.display = 'block';
+          reportBox.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:10px; margin-bottom:15px;">
+              <h4 style="margin:0; font-family:'Libre Baskerville', serif; color:var(--accent-secondary);">${projectName} - Generated Summary</h4>
+              <button id="download-now-btn" class="btn" style="margin:0; padding:8px 16px; font-size:0.9rem; background-color:var(--accent-secondary);"><i class="fa-solid fa-file-pdf"></i> Download PDF Now</button>
+            </div>
+            <div style="white-space: pre-wrap; font-size:0.95rem; line-height: 1.6;">${data.response}</div>
+          `;
+          
+          document.getElementById('download-now-btn').onclick = () => {
+            downloadReportPDF(newReport.id);
+          };
+        }
+      } catch(e) {
+        status.innerHTML = '<span style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Backend API Unreachable.</span>';
+      }
+      
+      btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate Executive Summary';
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>

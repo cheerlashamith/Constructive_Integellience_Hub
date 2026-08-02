@@ -1,0 +1,12 @@
+streamlit
+pandas
+numpy
+altair
+fpdf
+streamlit-option-menu
+ollama
+requests
+PyPDF2
+fastapi
+uvicorn
+python-multipart

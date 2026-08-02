@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIH - Daily Reports</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sidebar: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-primary: #f97316;
+      --accent-secondary: #1e3a8a;
+      --border-color: #e2e8f0;
+      --transition-speed: 0.3s;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Libre Franklin', sans-serif; background-color: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; overflow-x: hidden; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Libre Baskerville', serif; color: var(--accent-secondary); }
+
+    /* Sidebar */
+    #sidebar { width: 280px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; height: 100vh; position: fixed; left: 0; top: 0; transition: transform var(--transition-speed) ease; z-index: 1000; overflow-y: auto; }
+    #sidebar.collapsed { transform: translateX(-280px); }
+    .sidebar-header { padding: 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); }
+    .brand-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-logo i { color: var(--accent-primary); font-size: 1.8rem; }
+    .brand-title { font-family: 'Libre Baskerville', serif; font-weight: 700; font-size: 1.25rem; color: var(--accent-secondary); }
+    .close-sidebar-btn { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+    .sidebar-menu { padding: 20px 0; display: flex; flex-direction: column; gap: 5px; }
+    .menu-group-title { padding: 10px 24px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 24px; color: var(--text-main); text-decoration: none; font-weight: 500; transition: all var(--transition-speed); border-left: 4px solid transparent; }
+    .menu-item:hover, .menu-item.active { color: var(--accent-secondary); background-color: #f1f5f9; border-left-color: var(--accent-primary); }
+    .menu-item i { font-size: 1.1rem; width: 20px; color: var(--accent-primary); }
+
+    /* Main Content */
+    #main-wrapper { flex: 1; margin-left: 280px; transition: margin-left var(--transition-speed) ease; display: flex; flex-direction: column; min-height: 100vh; }
+    #main-wrapper.expanded { margin-left: 0; }
+    header { background-color: var(--bg-card); height: 70px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; position: sticky; top: 0; z-index: 900; }
+    .toggle-sidebar-btn { background: none; border: none; color: var(--accent-secondary); font-size: 1.4rem; cursor: pointer; }
+    .content-container { padding: 40px; flex: 1; max-width: 1400px; width: 100%; margin: 0 auto; }
+    
+    .card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .row { display: flex; flex-wrap: wrap; margin: 0 -10px; gap: 20px;}
+    .col { flex: 1; padding: 0 10px; min-width: 300px; }
+
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
+    .form-control { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; }
+    .btn { padding: 12px 24px; background-color: var(--accent-primary); color: white; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+    .btn:hover { background-color: #ea580c; }
+    
+    /* Weather Widget */
+    .weather-widget { background: linear-gradient(135deg, #38bdf8, #1e3a8a); color: white; padding: 20px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .weather-temp { font-size: 2.5rem; font-weight: 700; font-family: 'Libre Baskerville', serif; }
+    .weather-desc { font-size: 1rem; text-transform: capitalize; }
+    .weather-loc { font-size: 0.85rem; opacity: 0.8; }
+  </style>
+</head>
+<body>
+
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="brand-logo">
+        <i class="fa-solid fa-helmet-safety"></i>
+        <div class="brand-title">CIH Terminal</div>
+      </a>
+      <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <div class="sidebar-menu">
+      <div class="menu-group-title">Main</div>
+      <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      <a href="ai-assistant-v2.html" class="menu-item"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+      <a href="projects.html" class="menu-item"><i class="fa-solid fa-folder"></i> Projects</a>
+      <div class="menu-group-title">AI Modules</div>
+      
+      <a href="risk-detection.html" class="menu-item"><i class="fa-solid fa-triangle-exclamation"></i> Risk Detection</a>
+      <a href="material-estimation.html" class="menu-item"><i class="fa-solid fa-calculator"></i> Material Estimation</a>
+      <a href="daily-reports.html" class="menu-item active"><i class="fa-solid fa-file-invoice"></i> Daily Reports</a>
+      <a href="project-qa.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Project Q&A</a>
+      <div class="menu-group-title">Management</div>
+      <a href="documents.html" class="menu-item"><i class="fa-solid fa-file-shield"></i> Documents</a>
+      <a href="ai-reports.html" class="menu-item"><i class="fa-solid fa-file-contract"></i> AI Reports</a>
+      <a href="analytics.html" class="menu-item"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+      <a href="settings.html" class="menu-item"><i class="fa-solid fa-gear"></i> Settings</a>
+    </div>
+  </aside>
+
+  <main id="main-wrapper">
+    <header>
+      <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div style="font-weight: 600; color: var(--accent-secondary);">Daily Operations Logger</div>
+    </header>
+
+    <div class="content-container">
+      <h1 style="font-size: 2.2rem; margin-bottom: 8px;">Daily Shift Reports</h1>
+      <p style="font-size: 1rem; color: var(--text-muted); margin-bottom: 30px;">Generate and export accurate operational logs.</p>
+
+      <div class="weather-widget">
+        <div>
+          <div class="weather-loc" id="weather-city">Location: London (Live)</div>
+          <div class="weather-temp" id="weather-temp">--°C</div>
+          <div class="weather-desc" id="weather-desc">Fetching real-time weather...</div>
+        </div>
+        <i class="fa-solid fa-cloud-sun" style="font-size: 3rem; opacity: 0.8;"></i>
+      </div>
+
+      <div class="row">
+        <div class="col" style="flex: 1.5;">
+          <div class="card">
+            <h3 style="margin-bottom: 20px;">Shift Operations Form</h3>
+            <form id="daily-report-form" onsubmit="generateDailyReport(event)">
+              <div class="row">
+                <div class="col">
+                  <div class="form-group">
+                    <label class="form-label">Location (For Weather Update)</label>
+                    <input type="text" class="form-control" id="report-loc" value="London" onchange="fetchWeather()">
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <label class="form-label">Manpower Active</label>
+                    <input type="number" class="form-control" id="report-manpower" value="24">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Major Work Accomplished</label>
+                <textarea class="form-control" id="report-work" rows="4" style="resize:none;">Completed concrete pouring for foundation zone A. Initiated steel reinforcement for zone B columns.</textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Safety Incidents</label>
+                <input type="text" class="form-control" id="report-incidents" value="None reported.">
+              </div>
+
+              <button type="submit" class="btn"><i class="fa-solid fa-file-pdf"></i> Generate & Download Shift Log</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card" style="height: 100%;">
+            <h3 style="margin-bottom: 20px;">Indexed History</h3>
+            <div style="display:flex; flex-direction:column; gap:15px;">
+              <div style="border-left: 3px solid #22c55e; padding-left: 15px;">
+                <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">YESTERDAY</div>
+                <div style="font-weight: 600; margin-top: 4px;">Excavation Phase 2</div>
+                <div style="font-size: 0.9rem; color: var(--text-main);">Weather: Clear, 22°C. No incidents.</div>
+              </div>
+              <div style="border-left: 3px solid #eab308; padding-left: 15px;">
+                <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">2 DAYS AGO</div>
+                <div style="font-weight: 600; margin-top: 4px;">Formwork Prep</div>
+                <div style="font-size: 0.9rem; color: var(--text-main);">Weather: Rain delayed work by 2 hours.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+      document.getElementById('main-wrapper').classList.toggle('expanded');
+    }
+
+    const API_KEY = 'e7899fd24d594dabebecdfd06050c106'; // User provided OpenWeatherMap key
+    let currentWeather = "Sunny, 25°C"; // Fallback
+
+    async function fetchWeather() {
+      const city = document.getElementById('report-loc').value || 'London';
+      try {
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`);
+        if(res.ok) {
+          const data = await res.json();
+          const temp = Math.round(data.main.temp);
+          const desc = data.weather[0].description;
+          document.getElementById('weather-temp').innerText = `${temp}°C`;
+          document.getElementById('weather-desc').innerText = desc;
+          document.getElementById('weather-city').innerText = `Location: ${data.name} (Live)`;
+          currentWeather = `${desc}, ${temp}°C`;
+        } else {
+          throw new Error('City not found');
+        }
+      } catch(err) {
+        document.getElementById('weather-desc').innerText = "Unable to fetch live data";
+      }
+    }
+
+    function generateDailyReport(e) {
+      e.preventDefault();
+      const loc = document.getElementById('report-loc').value;
+      const staff = document.getElementById('report-manpower').value;
+      const work = document.getElementById('report-work').value;
+      const incidents = document.getElementById('report-incidents').value;
+
+      const date = new Date().toLocaleDateString();
+      const content = `CONSTRUCTION SITE SHIFT LOG\n===========================\nDate: ${date}\nLocation: ${loc}\nWeather: ${currentWeather}\n\nACTIVE MANPOWER: ${staff} Personnel\n\nWORK ACCOMPLISHED:\n${work}\n\nSAFETY INCIDENTS:\n${incidents}\n\nGenerated by CIH Terminal AI.`;
+      
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Shift_Log_${date.replace(/\//g,'-')}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    window.onload = () => {
+      fetchWeather();
+    };
+  </script>
+</body>
+</html>
