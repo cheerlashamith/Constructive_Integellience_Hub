@@ -2,6 +2,7 @@ import os
 import sys
 import uuid
 import threading
+import requests
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -111,6 +112,18 @@ def calculate_endpoint(config: ProjectConfig):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/weather")
+def get_weather(city: str):
+    api_key = os.getenv("OPENWEATHERMAP_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="Weather API key not configured")
+    
+    url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&units=metric&appid={api_key}"
+    resp = requests.get(url)
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=resp.text)
+    return resp.json()
 
 @app.post("/api/restart-ollama")
 def restart_ollama_endpoint():

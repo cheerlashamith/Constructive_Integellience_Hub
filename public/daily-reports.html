@@ -172,13 +172,12 @@
       document.getElementById('main-wrapper').classList.toggle('expanded');
     }
 
-    const API_KEY = 'e7899fd24d594dabebecdfd06050c106'; // User provided OpenWeatherMap key
     let currentWeather = "Sunny, 25°C"; // Fallback
 
     async function fetchWeather() {
       const city = document.getElementById('report-loc').value || 'London';
       try {
-        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`);
+        const res = await fetch(`/api/weather?city=${city}`);
         if(res.ok) {
           const data = await res.json();
           const temp = Math.round(data.main.temp);
