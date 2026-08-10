@@ -294,11 +294,22 @@
                     const { data, error } = await supabase.auth.signUp({
                         email: email,
                         password: password,
+                        options: {
+                            emailRedirectTo: window.location.origin + '/dashboard.html'
+                        }
                     });
                     if (error) throw error;
                     
-                    btn.innerHTML = originalBtnHtml;
-                    successMsg.style.display = 'block';
+                    if (data.session) {
+                        // Email confirmation is disabled, log them in instantly
+                        window.location.href = 'dashboard.html';
+                    } else {
+                        // Email confirmation is enabled
+                        btn.innerHTML = originalBtnHtml;
+                        successMsg.style.display = 'block';
+                        // Clear the form
+                        document.getElementById('password').value = '';
+                    }
                 } else {
                     const { data, error } = await supabase.auth.signInWithPassword({
                         email: email,
