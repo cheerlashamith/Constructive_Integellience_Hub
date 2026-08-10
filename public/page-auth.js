@@ -1,5 +1,29 @@
 import { getCurrentUserProfile, requireAuth } from './auth.js';
 
+// Global Fetch Interceptor to catch Netlify 404 HTML errors on API routes
+const originalFetch = window.fetch;
+window.fetch = async function(...args) {
+  const response = await originalFetch.apply(this, args);
+  const url = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
+  
+  if (url.includes('/api/')) {
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('text/html')) {
+        const text = await response.clone().text();
+        if (text.trim().startsWith('<') && text.includes('html>')) {
+           return new Response(JSON.stringify({
+               detail: "Backend API not reachable. If deployed on Netlify, the Python backend must be hosted separately.",
+               message: "Backend API not reachable. If deployed on Netlify, the Python backend must be hosted separately."
+           }), {
+               status: 502,
+               headers: { 'Content-Type': 'application/json' }
+           });
+        }
+    }
+  }
+  return response;
+};
+
 // Internal pages include this module. Public landing and login pages do not.
 requireAuth().catch(() => {
   window.location.replace('index.html');
