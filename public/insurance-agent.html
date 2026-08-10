@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CIH - Insurance Agent</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="api-client.js"></script>
@@ -254,7 +255,7 @@
               <div class="doc-box" id="claimDoc">
                 <!-- AI Generated Text -->
               </div>
-              <button class="btn btn-primary" style="margin-top: 15px; width: 100%; justify-content: center;"><i class="fa-solid fa-download"></i> Export to PDF</button>
+              <button id="exportPdfBtn" class="btn btn-primary" style="margin-top: 15px; width: 100%; justify-content: center;"><i class="fa-solid fa-download"></i> Export to PDF</button>
             </div>
           </div>
         </div>
@@ -313,6 +314,43 @@
         document.getElementById('claimDoc').innerText = 'No claim document generated.';
       }
     });
+  
+    document.getElementById('exportPdfBtn')?.addEventListener('click', function() {
+      const claimText = document.getElementById('claimDoc').innerText;
+      if (!claimText || claimText.trim() === '') {
+        alert("Please submit an event to generate a claim first.");
+        return;
+      }
+      const riskScore = document.getElementById('riskPointer').style.left || '0%';
+      const severityText = document.getElementById('recommendationText').innerText || 'N/A';
+      
+      const element = document.createElement('div');
+      element.style.padding = '30px';
+      element.style.fontFamily = "'Libre Franklin', sans-serif";
+      
+      // Convert markdown-like syntax if any to simple HTML
+      let formattedClaim = claimText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+      
+      element.innerHTML = `
+        <div style="border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 20px;">
+          <h2 style="color: #1e3a8a; font-family: 'Libre Baskerville', serif; margin:0;">Insurance & Liability Assessment</h2>
+          <p style="color: #64748b; margin:5px 0 0 0; font-size:12px;">CIH Terminal Generated</p>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <p><strong>Calculated Liability Risk:</strong> ${riskScore}</p>
+          <p><strong>Severity Recommendation:</strong> ${severityText}</p>
+        </div>
+        <h4 style="color:#1e3a8a; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">Claim Documentation</h4>
+        <div style="white-space: pre-wrap; font-size: 14px; line-height: 1.6;">${formattedClaim}</div>
+      `;
+      
+      html2pdf().set({
+        margin: 15,
+        filename: 'Liability_Claim_Report.pdf',
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(element).save();
+    });
+
   </script>
 </body>
 </html>
