@@ -2,7 +2,7 @@ import { getCurrentUserProfile, requireAuth } from './auth.js';
 
 // Internal pages include this module. Public landing and login pages do not.
 requireAuth().catch(() => {
-  window.location.replace('login.html');
+  window.location.replace('index.html');
 });
 
 function addNavigationItem(menu, href, icon, label, id = '') {

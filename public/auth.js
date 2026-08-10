@@ -10,7 +10,7 @@ export async function requireAuth() {
     const { data: { session }, error } = await supabase.auth.getSession()
     if (error || !session) {
         if (!window.location.pathname.endsWith('/login.html')) {
-            window.location.replace('login.html')
+            window.location.replace('index.html')
         }
         return null
     }
