@@ -3,9 +3,19 @@
 
   async function parseResponse(response) {
     const contentType = response.headers.get('content-type') || '';
-    const body = contentType.includes('application/json')
-      ? await response.json()
-      : { detail: await response.text() };
+    let body;
+    if (contentType.includes('application/json')) {
+      body = await response.json();
+    } else {
+      const text = await response.text();
+      // If it looks like HTML (e.g. Netlify 404), don't dump the whole HTML
+      if (text.trim().startsWith('<') && text.includes('html>')) {
+        body = { detail: "Backend API not reachable (Received HTML error page). If deployed on Netlify, the Python backend must be hosted separately." };
+      } else {
+        body = { detail: text };
+      }
+    }
+    
     if (!response.ok) {
       const message = body.detail || body.message || `Request failed (${response.status})`;
       throw new Error(message);
