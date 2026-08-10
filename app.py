@@ -1,31 +1,46 @@
 import streamlit as st
 import sys
 import os
-import subprocess
+# Required to launch the fixed local FastAPI command.
+import subprocess  # nosec B404
 import requests
 import streamlit.components.v1 as components
 import time
 
-def ensure_backend_running():
-    # Ensure Ollama
-    try:
-        requests.get("http://localhost:11434/v1/models", timeout=1)
-    except:
-        try:
-            flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
-            subprocess.Popen(["ollama", "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
-        except Exception:
-            pass
+from backend.ollama_manager import OllamaManager
 
-    # Ensure FastAPI is running on port 8000
+BACKEND_URL = "http://localhost:8555"
+
+def ensure_backend_running():
+    # Ensure Ollama. The FastAPI startup hook performs the same safe check;
+    # this keeps direct Streamlit launches responsive while it starts.
     try:
-        requests.get("http://localhost:8000/docs", timeout=1)
-    except:
+        requests.get("http://localhost:11434/api/tags", timeout=2).raise_for_status()
+    except requests.RequestException:
+        OllamaManager().start()
+
+    # Ensure FastAPI is running on port 8555
+    try:
+        requests.get(f"{BACKEND_URL}/api/health", timeout=2).raise_for_status()
+    except requests.RequestException:
         api_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "api.py")
         if os.path.exists(api_path):
             flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
-            subprocess.Popen([sys.executable, "api.py"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
-            time.sleep(2) # Give it a moment to start
+            # argv is fixed and uses this interpreter and API path.
+            subprocess.Popen(  # nosec B603
+                [sys.executable, api_path],
+                cwd=os.path.dirname(api_path),
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=flags,
+            )
+            deadline = time.monotonic() + 15
+            while time.monotonic() < deadline:
+                try:
+                    requests.get(f"{BACKEND_URL}/api/health", timeout=1).raise_for_status()
+                    break
+                except requests.RequestException:
+                    time.sleep(0.5)
 
 ensure_backend_running()
 
@@ -50,4 +65,4 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-components.iframe(f"http://localhost:8000/index.html?t={int(time.time())}", height=1000, scrolling=True)
+components.iframe(f"{BACKEND_URL}/index.html?t={int(time.time())}", height=1000, scrolling=True)

@@ -6,6 +6,7 @@
   <title>CIH - Settings</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="module" src="page-auth.js"></script>
   <style>
     :root { --bg-main:#f8fafc; --bg-card:#ffffff; --bg-sidebar:#ffffff; --text-main:#0f172a; --text-muted:#64748b; --accent-primary:#f97316; --accent-secondary:#1e3a8a; --border-color:#e2e8f0; --transition-speed:0.3s; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -71,7 +72,8 @@
           <label class="form-label">System Temperature</label>
           <input type="number" class="form-control" value="0.7" step="0.1" min="0" max="1">
         </div>
-        <button class="btn">Save Configuration</button>
+        <button class="btn" disabled title="Configure the server environment and restart the backend.">Server-managed Configuration</button>
+        <p style="margin-top:12px;color:var(--text-muted);font-size:.9rem;">Model and process settings are managed by the server administrator. Ollama controls are available only on the protected Admin Dashboard.</p>
       </div>
     </div>
   </main>

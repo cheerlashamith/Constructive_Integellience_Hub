@@ -113,8 +113,8 @@ class LlamaService:
                             token = data.get("choices", [{}])[0].get("delta", {}).get("content", "")
                             if token:
                                 yield token
-                        except:
-                            pass
+                        except (json.JSONDecodeError, IndexError, TypeError, AttributeError):
+                            continue
 
         except requests.ConnectionError:
             yield "\n\n⚠️ **Connection Error**: Could not connect to AI Engine. Please make sure LM Studio or Ollama is running."

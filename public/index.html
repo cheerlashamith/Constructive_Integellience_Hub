@@ -284,6 +284,11 @@
         <h3>Cost Analytics</h3>
         <p>Granular breakdown of budget distributions, identifying potential cost overruns and offering immediate value engineering substitutions.</p>
       </div>
+      <div class="feature-card">
+        <i class="fa-solid fa-file-lines"></i>
+        <h3>AI Reporting Agent</h3>
+        <p>Automatically generates daily site reports, executive risk summaries, project health reports, and audit-ready documentation by consolidating insights from construction data and AI analysis.</p>
+      </div>
     </div>
   </section>
 
@@ -292,5 +297,22 @@
     <p style="color: var(--text-muted);">&copy; 2026 Construction Intelligence Hub. All rights reserved.</p>
   </footer>
 
+  <script type="module">
+    import { supabase } from './auth.js';
+
+    // This catches the #access_token fragment when Supabase redirects here after email confirmation.
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' || session) {
+        window.location.href = 'dashboard.html';
+      }
+    });
+
+    // Also check on initial load in case the session is already active
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        window.location.href = 'dashboard.html';
+      }
+    });
+  </script>
 </body>
 </html>

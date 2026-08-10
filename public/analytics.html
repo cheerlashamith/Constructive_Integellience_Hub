@@ -7,6 +7,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="api-client.js"></script>
+  <script type="module" src="page-auth.js"></script>
   <style>
     :root { --bg-main:#f8fafc; --bg-card:#ffffff; --bg-sidebar:#ffffff; --text-main:#0f172a; --text-muted:#64748b; --accent-primary:#f97316; --accent-secondary:#1e3a8a; --border-color:#e2e8f0; --transition-speed:0.3s; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -95,21 +97,18 @@
       res.style.display = 'block';
       res.innerHTML = "Consulting Ollama Predictive Model...";
       try {
-        const response = await fetch('http://localhost:8000/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        const result = await CIHApi.submitTask('/api/chat', {
             message: "Based on a budget distribution of 15% Cement, 35% Steel, 40% Labor, and 10% Equipment, predict which category is most likely to experience a cost overrun in the next 3 months due to current market trends. Provide a concise 2-sentence explanation.",
             history: [],
             project_context: "Financial predictive analytics."
-          })
         });
-        if (response.ok) {
-          const data = await response.json();
-          res.innerHTML = "<strong><i class='fa-solid fa-chart-line' style='color:#1e3a8a;'></i> Predictive Analysis:</strong><br><br>" + data.response;
-        }
+        res.innerHTML = "<strong><i class='fa-solid fa-chart-line' style='color:#1e3a8a;'></i> Predictive Analysis:</strong><br><br>";
+        const analysis = document.createElement('span');
+        analysis.style.whiteSpace = 'pre-wrap';
+        analysis.textContent = String(result);
+        res.appendChild(analysis);
       } catch(e) {
-        res.innerHTML = "❌ Failed to connect to Ollama Backend.";
+        res.innerText = "❌ " + e.message;
       }
       btn.innerHTML = '<i class="fa-solid fa-microchip"></i> AI Cost Predict';
       btn.disabled = false;

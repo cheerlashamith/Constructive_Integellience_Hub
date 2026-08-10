@@ -46,7 +46,7 @@ class DocumentProcessor:
     def _extract_from_pdf(self, uploaded_file) -> str:
         """Extract text from a PDF file."""
         try:
-            from PyPDF2 import PdfReader
+            from pypdf import PdfReader
 
             reader = PdfReader(uploaded_file)
             text_parts = []

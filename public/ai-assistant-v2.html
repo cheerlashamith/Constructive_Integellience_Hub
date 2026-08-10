@@ -9,6 +9,8 @@
   <title>CIH - AI Assistant</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="api-client.js"></script>
+  <script type="module" src="page-auth.js"></script>
   
   <style>
     /* Global Styles */
@@ -113,7 +115,6 @@
           </div>
           <div style="display:flex; gap:10px;">
             <button class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;" onclick="clearChat()"><i class="fa-solid fa-rotate-right"></i> Refresh Chat</button>
-            <button class="btn" style="padding: 8px 16px; font-size: 0.85rem; background-color: #ef4444;" onclick="restartOllama()" id="restart-ollama-btn"><i class="fa-solid fa-power-off"></i> Restart Ollama</button>
           </div>
         </div>
         
@@ -181,7 +182,7 @@
            content: msg.content
         }));
 
-        const response = await fetch('http://localhost:8000/api/chat', {
+        const response = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -200,7 +201,7 @@
         if (document.getElementById('loading-bubble')) {
           document.getElementById('loading-bubble').remove();
         }
-        appendMessage('assistant', '❌ Error contacting local FastAPI server on port 8000. Is the backend running? Details: ' + err.message, false);
+        appendMessage('assistant', '❌ Error contacting the local FastAPI backend: ' + err.message, false);
         const sendBtn = document.getElementById('chat-send-btn');
         sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
         sendBtn.disabled = false;
@@ -211,8 +212,8 @@
     function pollChatStatus(taskId) {
       pollInterval = setInterval(async () => {
         try {
-          const response = await fetch(`http://localhost:8000/api/chat/status/${taskId}`);
-          if (!response.ok) return;
+          const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`);
+          if (!response.ok) throw new Error(`Task status failed (${response.status})`);
           const data = await response.json();
           
           if (data.status === 'completed') {
@@ -281,7 +282,8 @@
         bubble.style.color = 'var(--text-main)';
       }
       
-      bubble.innerHTML = text.replace(/\n/g, '<br>');
+      bubble.style.whiteSpace = 'pre-wrap';
+      bubble.textContent = String(text);
       box.appendChild(bubble);
       box.scrollTop = box.scrollHeight;
       
@@ -349,24 +351,6 @@
       sendBtn.disabled = false;
     }
 
-    async function restartOllama() {
-      const btn = document.getElementById('restart-ollama-btn');
-      const originalText = btn.innerHTML;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Restarting...';
-      btn.disabled = true;
-      try {
-        const response = await fetch('http://localhost:8000/api/restart-ollama', { method: 'POST' });
-        if(response.ok) {
-          appendMessage('assistant', '✅ System Reboot: Ollama service successfully restarted.');
-        } else {
-          appendMessage('assistant', '❌ Failed to restart Ollama.');
-        }
-      } catch (e) {
-        appendMessage('assistant', '❌ Backend error during restart.');
-      }
-      btn.innerHTML = originalText;
-      btn.disabled = false;
-    }
   </script>
 </body>
 </html>

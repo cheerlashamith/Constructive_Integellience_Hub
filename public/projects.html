@@ -116,6 +116,8 @@
 
   <!-- Three.js Library via CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="api-client.js"></script>
+  <script type="module" src="page-auth.js"></script>
 </head>
 <body>
 
@@ -321,23 +323,21 @@
       if(!e.target.files[0]) return;
       const file = e.target.files[0].name;
       const status = document.getElementById('upload-status');
-      status.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> AI parsing ${file} for dimensions and building specs...`;
+      status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ';
+      status.appendChild(document.createTextNode(`AI parsing ${file} for dimensions and building specs...`));
       
       try {
-        const response = await fetch('http://localhost:8000/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: `Extract the building dimensions from ${file}. Return JSON exactly like {"length": 30, "width": 20, "floors": 2}. Make up plausible numbers if none found.`,
+        const result = await CIHApi.submitTask('/api/chat', {
+            message: `The selected construction document is named ${file}. Return JSON with length, width, and floors only if those values are explicitly present in the filename; otherwise return {"error":"Document content upload is required"}. Never invent dimensions.`,
             history: [],
-            project_context: "Document AI parser"
-          })
+            project_context: "Filename-only validation; document bytes are unavailable."
         });
-        
-        if(response.ok) {
-          const data = await response.json();
-          // Simulate parsing the exact dimensions
-          const l = 30; const w = 20; const floors = 2;
+        const match = String(result).match(/\{[\s\S]*\}/);
+        const dimensions = match ? JSON.parse(match[0]) : {};
+        if (dimensions.error || !dimensions.length || !dimensions.width || !dimensions.floors) {
+          throw new Error(dimensions.error || 'No explicit dimensions were found. Enter dimensions manually.');
+        }
+          const l = Number(dimensions.length); const w = Number(dimensions.width); const floors = Number(dimensions.floors);
           currentL = l; currentW = w;
           
           status.innerHTML = `<span style="color:#16a34a;"><i class="fa-solid fa-check"></i> Document analyzed! Building parametric 3D model...</span>`;
@@ -351,12 +351,9 @@
           if(window.buildHouseParametric) {
              window.buildHouseParametric(l, w, floors, 'classic', 'concrete', 'medium');
           }
-        }
       } catch(err) {
-        status.innerHTML = `<span style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> API Error. Rendering default 3D model.</span>`;
-        document.getElementById('new-project-panel').style.display = 'none';
-        document.getElementById('3d-card').style.display = 'block';
-        if(triggerThreeJSResize) triggerThreeJSResize();
+        status.style.color = '#ef4444';
+        status.textContent = `⚠ ${err.message}`;
       }
     }
     

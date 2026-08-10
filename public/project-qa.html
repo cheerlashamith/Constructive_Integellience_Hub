@@ -6,6 +6,8 @@
   <title>CIH - Project Q&A</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="api-client.js"></script>
+  <script type="module" src="page-auth.js"></script>
   <style>
     :root { --bg-main:#f8fafc; --bg-card:#ffffff; --bg-sidebar:#ffffff; --text-main:#0f172a; --text-muted:#64748b; --accent-primary:#f97316; --accent-secondary:#1e3a8a; --border-color:#e2e8f0; --transition-speed:0.3s; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -78,13 +80,13 @@
       resBox.style.display = 'block';
       resBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Searching indexed docs...';
       try {
-        const res = await fetch('http://localhost:8000/api/chat', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: "In relation to construction documents: " + query, history: [], project_context: "" })
+        const result = await CIHApi.submitTask('/api/chat', {
+          message: "In relation to construction specifications: " + query,
+          history: [],
+          project_context: "No project documents have been supplied; identify assumptions explicitly."
         });
-        const data = await res.json();
-        resBox.innerText = data.response;
-      } catch(err) { resBox.innerText = "❌ Error connecting to backend."; }
+        resBox.innerText = String(result);
+      } catch(err) { resBox.innerText = "❌ " + err.message; }
     }
   </script>
 </body>

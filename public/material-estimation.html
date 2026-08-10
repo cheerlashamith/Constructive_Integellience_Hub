@@ -6,6 +6,8 @@
   <title>CIH - Material Estimation</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="api-client.js"></script>
+  <script type="module" src="page-auth.js"></script>
   
   <style>
     :root {
@@ -141,39 +143,40 @@
       document.getElementById('main-wrapper').classList.toggle('expanded');
     }
 
-    const prices = { "Cement": 8.00, "Sand": 25.00, "Bricks": 0.50, "Steel": 800.00, "Aggregate": 30.00, "Tiles": 3.50, "Paint": 12.00 };
+    let calculationTimer;
+    async function calculate() {
+      clearTimeout(calculationTimer);
+      calculationTimer = setTimeout(runCalculation, 250);
+    }
 
-    function calculate() {
+    async function runCalculation() {
       const area = parseFloat(document.getElementById('area').value) || 0;
       const floors = parseInt(document.getElementById('floors').value) || 0;
       const type = document.getElementById('type').value;
-      const mult = type === 'Villa' ? 1.20 : 1.40;
-      
-      const items = [
-        { name: "Cement", qty: (area * 0.4 * floors * mult).toFixed(0), unit: "bags", price: prices.Cement },
-        { name: "Steel", qty: (area * 4 * floors * mult / 1000).toFixed(2), unit: "tons", price: prices.Steel },
-        { name: "Sand", qty: (area * 1.2 * floors * mult / 20).toFixed(0), unit: "tons", price: prices.Sand },
-        { name: "Bricks", qty: (area * 12 * floors * mult).toFixed(0), unit: "pcs", price: prices.Bricks },
-        { name: "Aggregate", qty: (area * 1.5 * floors * mult / 20).toFixed(0), unit: "tons", price: prices.Aggregate },
-        { name: "Tiles", qty: (area * 1.1 * floors).toFixed(0), unit: "sqft", price: prices.Tiles },
-        { name: "Paint", qty: (area * 0.8 * floors).toFixed(0), unit: "liters", price: prices.Paint }
-      ];
-
       const tbody = document.getElementById('materials-table');
-      tbody.innerHTML = '';
-      let total = 0;
-      
-      items.forEach(item => {
-        const sub = item.qty * item.price;
-        total += sub;
-        tbody.innerHTML += `<tr>
-          <td><strong>${item.name}</strong></td>
-          <td>${item.qty} ${item.unit}</td>
-          <td>$${item.price.toFixed(2)}</td>
-          <td>$${sub.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-        </tr>`;
-      });
-      document.getElementById('materials-total').innerText = total.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
+      if (area <= 0 || floors <= 0) {
+        tbody.innerHTML = '<tr><td colspan="4">Enter a positive area and floor count.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '<tr><td colspan="4">Calculating with backend engineering formulas...</td></tr>';
+      try {
+        const data = await CIHApi.json('/api/calculate', { area, floors, house_type: type });
+        const breakdown = data.costs['Material Cost'].breakdown;
+        tbody.innerHTML = '';
+        Object.entries(data.materials).forEach(([name, material]) => {
+          const cost = breakdown[name] || { unit_price: 0, total: 0 };
+          tbody.innerHTML += `<tr><td><strong>${name}</strong></td><td>${material.quantity} ${material.unit}</td><td>$${Number(cost.unit_price).toFixed(2)}</td><td>$${Number(cost.total).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td></tr>`;
+        });
+        document.getElementById('materials-total').innerText = Number(data.total_cost).toLocaleString(undefined, {maximumFractionDigits: 0});
+      } catch (error) {
+        tbody.innerHTML = '';
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 4;
+        cell.textContent = error.message;
+        row.appendChild(cell);
+        tbody.appendChild(row);
+      }
     }
 
     function downloadCSV() {
@@ -197,27 +200,24 @@
       res.style.display = 'block';
       res.innerHTML = "Consulting Ollama Engineering Model...";
       try {
-        const response = await fetch('http://localhost:8000/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: `The current estimated total material cost is $${total}. Suggest exactly two value engineering ideas to reduce this cost by 5-10% without compromising structural integrity. Format as a bulleted list.`,
+        const result = await CIHApi.submitTask('/api/chat', {
+            message: `The current estimated total construction cost is $${total}. Suggest exactly two value engineering ideas to reduce this cost by 5-10% without compromising structural integrity. Format as a bulleted list.`,
             history: [],
             project_context: document.getElementById('type').value + " project, Area: " + document.getElementById('area').value + " sqft, Floors: " + document.getElementById('floors').value
-          })
         });
-        if (response.ok) {
-          const data = await response.json();
-          res.innerHTML = "<strong><i class='fa-solid fa-lightbulb' style='color:#eab308;'></i> Value Engineering Suggestions:</strong><br><br>" + data.response.replace(/\n/g, '<br>');
-        }
+        res.innerHTML = "<strong><i class='fa-solid fa-lightbulb' style='color:#eab308;'></i> Value Engineering Suggestions:</strong><br><br>";
+        const suggestions = document.createElement('span');
+        suggestions.style.whiteSpace = 'pre-wrap';
+        suggestions.textContent = String(result);
+        res.appendChild(suggestions);
       } catch(e) {
-        res.innerHTML = "❌ Failed to connect to Ollama Backend.";
+        res.innerText = "❌ " + e.message;
       }
       btn.innerHTML = '<i class="fa-solid fa-microchip"></i> AI Value Engineering';
       btn.disabled = false;
     }
 
-    window.onload = calculate;
+    window.onload = runCalculation;
   </script>
 </body>
 </html>

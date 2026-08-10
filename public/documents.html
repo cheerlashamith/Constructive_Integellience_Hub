@@ -6,6 +6,8 @@
   <title>CIH - Documents</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="api-client.js"></script>
+  <script type="module" src="page-auth.js"></script>
   <style>
     :root { --bg-main:#f8fafc; --bg-card:#ffffff; --bg-sidebar:#ffffff; --text-main:#0f172a; --text-muted:#64748b; --accent-primary:#f97316; --accent-secondary:#1e3a8a; --border-color:#e2e8f0; --transition-speed:0.3s; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -91,7 +93,16 @@
       files.push(file);
       const list = document.getElementById('file-list');
       if(files.length === 1) list.innerHTML = '';
-      list.innerHTML += `<div style="padding:10px; border:1px solid var(--border-color); border-radius:6px; margin-bottom:10px; display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-file-pdf" style="color:red; font-size:1.2rem;"></i> <strong>${file}</strong> <span style="font-size:0.75rem; color:var(--text-muted);">Uploaded</span></div>`;
+      const item = document.createElement('div');
+      item.style.cssText = 'padding:10px; border:1px solid var(--border-color); border-radius:6px; margin-bottom:10px; display:flex; align-items:center; gap:10px;';
+      item.innerHTML = '<i class="fa-solid fa-file-pdf" style="color:red; font-size:1.2rem;"></i>';
+      const name = document.createElement('strong');
+      name.textContent = file;
+      const state = document.createElement('span');
+      state.style.cssText = 'font-size:0.75rem; color:var(--text-muted);';
+      state.textContent = 'Uploaded';
+      item.append(name, state);
+      list.appendChild(item);
       document.getElementById('ai-index-btn').disabled = false;
     }
 
@@ -103,21 +114,14 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Indexing...';
       btn.disabled = true;
       try {
-        const response = await fetch('http://localhost:8000/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: `Extract 3 key technical keywords from a document titled "${filename}" that I just uploaded. Format as comma separated list.`,
+        const result = await CIHApi.submitTask('/api/chat', {
+            message: `Suggest three likely construction-document categories for a file named "${filename}". The file content has not been uploaded to the backend, so do not claim to have read it. Format as a comma-separated list.`,
             history: [],
-            project_context: "Document processing pipeline."
-          })
+            project_context: "Filename-only document classification."
         });
-        if (response.ok) {
-          const data = await response.json();
-          res.innerHTML = `<i class="fa-solid fa-tags"></i> Indexed Tags: ${data.response}`;
-        }
+        res.innerText = `Suggested categories: ${result}`;
       } catch(e) {
-        res.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Backend API Unreachable.';
+        res.innerText = '❌ ' + e.message;
       }
       btn.innerHTML = '<i class="fa-solid fa-microchip"></i> AI Auto-Index';
       btn.disabled = false;
