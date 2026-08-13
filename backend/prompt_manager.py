@@ -1,4 +1,4 @@
-"""
+﻿"""
 Prompt Manager – System Prompts & Templates
 ============================================
 All AI prompt templates in one place. Each method returns a

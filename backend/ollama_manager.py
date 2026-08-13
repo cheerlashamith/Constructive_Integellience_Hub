@@ -1,4 +1,4 @@
-"""Safe local Ollama process discovery, startup, restart, and status checks."""
+﻿"""Safe local Ollama process discovery, startup, restart, and status checks."""
 
 from __future__ import annotations
 

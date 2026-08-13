@@ -1,4 +1,4 @@
-"""Thread-safe background task storage for long-running local AI requests."""
+﻿"""Thread-safe background task storage for long-running local AI requests."""
 
 from __future__ import annotations
 

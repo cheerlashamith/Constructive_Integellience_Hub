@@ -1,4 +1,4 @@
-"""
+﻿"""
 Cost Calculator – Construction Cost Estimation
 ===============================================
 Calculates construction costs based on material quantities,

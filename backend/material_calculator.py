@@ -1,4 +1,4 @@
-"""
+﻿"""
 Material Calculator – Construction Material Estimation
 ======================================================
 Uses standard construction engineering formulas to estimate

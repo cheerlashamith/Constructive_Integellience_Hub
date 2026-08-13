@@ -1,4 +1,4 @@
-"""Backend implementations for CIH's recently added AI feature modules."""
+﻿"""Backend implementations for CIH's recently added AI feature modules."""
 
 from __future__ import annotations
 
@@ -73,6 +73,42 @@ def generate_or_raise(llama: LlamaService, prompt: str, system: str) -> str:
     if response.startswith("⚠️"):
         raise RuntimeError(response.replace("**", ""))
     return response
+
+
+def generate_daily_report(llama: LlamaService, data: Dict[str, Any]) -> str:
+    """Generate an AI-enhanced daily construction shift report."""
+    report_date = str(data.get("report_date", "")).strip()
+    weather = str(data.get("weather", "Not recorded")).strip()
+    manpower = str(data.get("manpower", "Not recorded")).strip()
+    tasks_completed = str(data.get("tasks_completed", "")).strip()
+    issues = str(data.get("issues", "None reported")).strip()
+    location = str(data.get("location", "")).strip()
+
+    if not tasks_completed:
+        raise ValueError("Tasks completed field is required to generate a report.")
+
+    prompt = (
+        f"You are a Construction Project Manager. Draft a professional, detailed Daily Construction Report based on the following field notes:\n\n"
+        f"Date: {report_date or 'Today'}\n"
+        f"Location / Site: {location or 'Not specified'}\n"
+        f"Weather Conditions: {weather}\n"
+        f"Manpower on Site: {manpower} personnel\n"
+        f"Major Work Accomplished: {tasks_completed}\n"
+        f"Safety Incidents / Issues / Delays: {issues}\n\n"
+        f"Write a structured professional report with the following sections:\n"
+        f"1. Executive Summary – what was accomplished today and overall progress\n"
+        f"2. Detailed Activity Log – expand and professionalize the raw notes\n"
+        f"3. Workforce & Weather Impact – analyze how weather and manpower affected progress\n"
+        f"4. Safety & Compliance Status – comment on the incidents noted\n"
+        f"5. Issues, Risks & Action Items – what needs to be addressed tomorrow\n"
+        f"6. Recommendations – any efficiency or quality improvements for tomorrow\n\n"
+        f"Be specific, professional, and use proper construction terminology."
+    )
+    return generate_or_raise(
+        llama,
+        prompt,
+        "You are a senior Construction Project Manager writing official site documentation. Be thorough and professional.",
+    )
 
 
 def generate_report(llama: LlamaService, data: Dict[str, Any]) -> str:

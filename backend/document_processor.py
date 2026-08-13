@@ -1,4 +1,4 @@
-"""
+﻿"""
 Document Processor – File Upload & Text Extraction
 ===================================================
 Handles uploaded construction documents (PDF, TXT, images).

@@ -1,4 +1,4 @@
-"""Supabase token verification and server-only administrator operations."""
+﻿"""Supabase token verification and server-only administrator operations."""
 
 from __future__ import annotations
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CIH - Documents</title>
+  <title>ACRA - Documents</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="api-client.js"></script>
@@ -37,7 +37,7 @@
 </head>
 <body>
   <aside id="sidebar">
-    <div class="sidebar-header"><a href="dashboard.html" class="brand-logo"><i class="fa-solid fa-helmet-safety"></i><div class="brand-title">CIH Terminal</div></a><button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="sidebar-header"><a href="dashboard.html" class="brand-logo"><i class="fa-solid fa-helmet-safety"></i><div class="brand-title">ACRA Platform</div></a><button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="sidebar-menu">
       <div class="menu-group-title">Main</div>
       <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
@@ -57,7 +57,12 @@
     </div>
   </aside>
   <main id="main-wrapper">
-    <header><button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button><div style="font-weight:600; color:var(--accent-secondary);">Document Management</div></header>
+    <header>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div style="font-weight:600; color:var(--accent-secondary);"><i class="fa-solid fa-file-shield" style="color:var(--accent-primary);margin-right:8px;"></i>Document Management</div>
+      </div>
+    </header>
     <div class="content-container">
       <h1 style="font-size:2.2rem; margin-bottom:8px;">Documents</h1>
       <p style="font-size:1rem; color:var(--text-muted); margin-bottom:30px;">Upload architecture specs and plans for AI indexing.</p>

@@ -1,4 +1,4 @@
-"""
+﻿"""
 Memory Manager – Conversation History
 ======================================
 Manages chat history in Streamlit session state with a sliding
@@ -107,7 +107,7 @@ class MemoryManager:
         self._ensure_session()
         lines = [
             "=" * 60,
-            "Construction Intelligence Hub – Chat Export",
+            "Agentic AI for Safety Monitoring with Construction Risk Analytics – Chat Export",
             f"Exported: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             "=" * 60,
             "",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CIH - Safety Agent & Risk Detection</title>
+  <title>ACRA - Safety Agent & Risk Detection</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="api-client.js"></script>
@@ -195,7 +195,7 @@
 </head>
 <body>
   <aside id="sidebar">
-    <div class="sidebar-header"><a href="dashboard.html" class="brand-logo"><i class="fa-solid fa-helmet-safety"></i><div class="brand-title">CIH Terminal</div></a><button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="sidebar-header"><a href="dashboard.html" class="brand-logo"><i class="fa-solid fa-helmet-safety"></i><div class="brand-title">ACRA Platform</div></a><button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="sidebar-menu">
       <div class="menu-group-title">Main</div>
       <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
@@ -217,8 +217,10 @@
 
   <main id="main-wrapper">
     <header>
-      <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
-      <div style="font-weight:600; color:var(--accent-secondary);" id="connection-badge"><i class="fa-solid fa-circle-check" style="color:var(--success);"></i> Safety Monitoring Shield Active</div>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div style="font-weight:600; color:var(--accent-secondary);"><i class="fa-solid fa-triangle-exclamation" style="color:var(--accent-primary);margin-right:8px;"></i>AI Risk Engine Active</div>
+      </div>
     </header>
 
     <div class="content-container">

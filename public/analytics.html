@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CIH - Analytics</title>
+  <title>ACRA - Analytics</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -37,7 +37,7 @@
 </head>
 <body>
   <aside id="sidebar">
-    <div class="sidebar-header"><a href="dashboard.html" class="brand-logo"><i class="fa-solid fa-helmet-safety"></i><div class="brand-title">CIH Terminal</div></a><button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="sidebar-header"><a href="dashboard.html" class="brand-logo"><i class="fa-solid fa-helmet-safety"></i><div class="brand-title">ACRA Platform</div></a><button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="sidebar-menu">
       <div class="menu-group-title">Main</div>
       <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
@@ -57,7 +57,12 @@
     </div>
   </aside>
   <main id="main-wrapper">
-    <header><button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button><div style="font-weight:600; color:var(--accent-secondary);">Cost Analytics Active</div></header>
+    <header>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div style="font-weight:600; color:var(--accent-secondary);"><i class="fa-solid fa-chart-pie" style="color:var(--accent-primary);margin-right:8px;"></i>Cost Analytics Active</div>
+      </div>
+    </header>
     <div class="content-container">
       <h1 style="font-size:2.2rem; margin-bottom:8px;">Cost Analytics</h1>
       <p style="font-size:1rem; color:var(--text-muted); margin-bottom:30px;">Budget distributions</p>
@@ -92,10 +97,9 @@
     async function aiCostPredict() {
       const btn = document.getElementById('ai-cost-btn');
       const res = document.getElementById('ai-cost-result');
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
-      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing Data...';
       res.style.display = 'block';
-      res.innerHTML = "Consulting Ollama Predictive Model...";
+      res.innerHTML = "Consulting AI Predictive Model...";
       try {
         const result = await CIHApi.submitTask('/api/chat', {
             message: "Based on a budget distribution of 15% Cement, 35% Steel, 40% Labor, and 10% Equipment, predict which category is most likely to experience a cost overrun in the next 3 months due to current market trends. Provide a concise 2-sentence explanation.",

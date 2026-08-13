@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CIH - Insurance Agent</title>
+  <title>ACRA - Insurance Agent</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -135,7 +135,7 @@
     <div class="sidebar-header">
       <a href="dashboard.html" class="brand-logo">
         <i class="fa-solid fa-helmet-safety"></i>
-        <div class="brand-title">CIH Terminal</div>
+        <div class="brand-title">ACRA Platform</div>
       </a>
       <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
     </div>
@@ -165,8 +165,10 @@
 
   <main id="main-wrapper">
     <header>
-      <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
-      <div style="font-weight: 600; color: var(--accent-secondary);">Insurance Risk Evaluation</div>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div style="font-weight: 600; color: var(--accent-secondary);"><i class="fa-solid fa-shield-cat" style="color:var(--accent-primary); margin-right:8px;"></i>AI Insurance Agent Active</div>
+      </div>
     </header>
 
     <div class="content-container">
@@ -317,38 +319,78 @@
   
     document.getElementById('exportPdfBtn')?.addEventListener('click', function() {
       const claimText = document.getElementById('claimDoc').innerText;
-      if (!claimText || claimText.trim() === '') {
-        alert("Please submit an event to generate a claim first.");
+      if (!claimText || claimText.trim() === '' || claimText.trim() === 'No claim document generated.') {
+        alert('Please evaluate a risk event first to generate a claim document.');
         return;
       }
       const riskScore = document.getElementById('riskPointer').style.left || '0%';
-      const severityText = document.getElementById('recommendationText').innerText || 'N/A';
-      
-      const element = document.createElement('div');
-      element.style.padding = '30px';
-      element.style.fontFamily = "'Libre Franklin', sans-serif";
-      
-      // Convert markdown-like syntax if any to simple HTML
-      let formattedClaim = claimText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
-      
-      element.innerHTML = `
-        <div style="border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 20px;">
-          <h2 style="color: #1e3a8a; font-family: 'Libre Baskerville', serif; margin:0;">Insurance & Liability Assessment</h2>
-          <p style="color: #64748b; margin:5px 0 0 0; font-size:12px;">CIH Terminal Generated</p>
+      const severityText = document.getElementById('severityLabel').textContent || 'N/A';
+      const recText = document.getElementById('recommendationText').innerText || 'N/A';
+      const eventType = document.getElementById('eventType').value || 'N/A';
+      const impact = document.getElementById('impact').value || '0';
+      const date = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+      let formattedClaim = claimText
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/^## (.+)$/gm, '<h3 style="color:#1e3a8a;margin:14px 0 6px;font-size:15px;">$1</h3>')
+        .replace(/^# (.+)$/gm, '<h2 style="color:#1e3a8a;margin:18px 0 8px;font-size:17px;">$1</h2>')
+        .replace(/\n/g, '<br>');
+
+      const el = document.createElement('div');
+      el.style.cssText = 'padding:40px;font-family:Arial,sans-serif;color:#0f172a;background:#fff;width:794px;';
+      el.innerHTML = `
+        <div style="border-bottom:3px solid #1e3a8a;padding-bottom:16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <h1 style="color:#1e3a8a;font-size:22px;margin:0;font-weight:700;">ACRA Platform</h1>
+            <p style="color:#f97316;font-weight:700;margin:5px 0 0;text-transform:uppercase;letter-spacing:1px;font-size:11px;">Insurance & Liability Claim Report</p>
+          </div>
+          <div style="text-align:right;font-size:12px;color:#64748b;">
+            <div>Generated: <strong>${date}</strong></div>
+          </div>
         </div>
-        <div style="margin-bottom: 20px;">
-          <p><strong>Calculated Liability Risk:</strong> ${riskScore}</p>
-          <p><strong>Severity Recommendation:</strong> ${severityText}</p>
-        </div>
-        <h4 style="color:#1e3a8a; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">Claim Documentation</h4>
-        <div style="white-space: pre-wrap; font-size: 14px; line-height: 1.6;">${formattedClaim}</div>
-      `;
-      
+        <table style="width:100%;border-collapse:collapse;margin-bottom:24px;font-size:13px;">
+          <tr style="background:#f8fafc;">
+            <td style="padding:10px 14px;font-weight:700;color:#1e3a8a;width:40%;">Event Type</td>
+            <td style="padding:10px 14px;">${eventType}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;font-weight:700;color:#1e3a8a;">Estimated Financial Impact</td>
+            <td style="padding:10px 14px;">$${Number(impact).toLocaleString()}</td>
+          </tr>
+          <tr style="background:#f8fafc;">
+            <td style="padding:10px 14px;font-weight:700;color:#1e3a8a;">Risk Score</td>
+            <td style="padding:10px 14px;">${riskScore}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;font-weight:700;color:#1e3a8a;">Severity</td>
+            <td style="padding:10px 14px;">${severityText.replace('Severity: ','')}</td>
+          </tr>
+        </table>
+        <h3 style="font-size:15px;color:#1e3a8a;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:14px;">AI Recommendation</h3>
+        <p style="font-size:13px;line-height:1.7;margin-bottom:20px;">${recText}</p>
+        <h3 style="font-size:15px;color:#1e3a8a;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:14px;">Generated Claim Documentation</h3>
+        <div style="font-size:12px;line-height:1.8;">${formattedClaim}</div>
+        <div style="margin-top:50px;border-top:1px solid #e2e8f0;padding-top:14px;text-align:center;font-size:10px;color:#94a3b8;font-style:italic;">
+          This advisory report was generated by ACRA Platform. Not a substitute for legal or professional insurance advice.
+        </div>`;
+
+      // DOM-append fix for white PDF
+      el.style.position = 'fixed';
+      el.style.left = '-9999px';
+      el.style.top = '0';
+      el.style.zIndex = '-1000';
+      document.body.appendChild(el);
+
       html2pdf().set({
-        margin: 15,
-        filename: 'Liability_Claim_Report.pdf',
+        margin: [12, 12, 12, 12],
+        filename: `Liability_Claim_Report_${Date.now()}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(element).save();
+      }).from(el).save().then(() => {
+        document.body.removeChild(el);
+      });
     });
 
   </script>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CIH - Dashboard</title>
+  <title>ACRA - Dashboard</title>
   <!-- Libre Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -275,13 +275,13 @@
 
       try {
         const response = await fetch('/api/ollama/status');
-        const ollama = await response.json();
+        const engine = await response.json();
         const badge = document.getElementById('ollamaStatusBadge');
-        badge.innerHTML = '<i class="fa-solid fa-microchip"></i> ';
-        badge.appendChild(document.createTextNode(`Ollama: ${ollama.state}`));
-        badge.style.backgroundColor = ollama.state === 'ready' ? '#10b981' : '#ef4444';
-      } catch (_) {
-        document.getElementById('ollamaStatusBadge').textContent = 'Ollama status unavailable';
+        badge.innerHTML = ''; // clear spinner
+        badge.appendChild(document.createTextNode(`AI Engine: ${engine.state}`));
+        badge.style.backgroundColor = engine.state === 'ready' ? '#10b981' : '#ef4444';
+      } catch (err) {
+        document.getElementById('ollamaStatusBadge').textContent = 'AI Engine status unavailable';
       }
     }
 
@@ -297,7 +297,7 @@
     <div class="sidebar-header">
       <a href="dashboard.html" class="brand-logo">
         <i class="fa-solid fa-helmet-safety"></i>
-        <div class="brand-title">CIH Terminal</div>
+        <div class="brand-title">ACRA Platform</div>
       </a>
       <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
     </div>
@@ -336,7 +336,7 @@
 
       <div style="display: flex; align-items: center; gap: 20px;">
         <span id="ollamaStatusBadge" style="background-color:var(--accent-secondary);color:white;padding:10px 18px;border-radius:8px;font-weight:600;display:flex;align-items:center;gap:8px;">
-          <i class="fa-solid fa-spinner fa-spin"></i> Checking Ollama
+          <i class="fa-solid fa-spinner fa-spin"></i> Checking AI Engine
         </span>
 
         <div class="user-profile" style="display: flex; align-items: center; gap: 10px; cursor: pointer; position: relative;" onclick="toggleProfileMenu()">

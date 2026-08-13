@@ -1,4 +1,4 @@
-"""
+﻿"""
 Application Logger – Structured Logging
 ========================================
 Configures Python logging with file + console handlers.

@@ -1,5 +1,5 @@
 """
-Central Configuration for Construction Intelligence Hub
+Central Configuration for Agentic AI for Safety Monitoring with Construction Risk Analytics
 ========================================================
 All tuneable parameters in one place. Swap models, adjust prompts,
 or change timeouts without touching any other file.
@@ -8,14 +8,23 @@ or change timeouts without touching any other file.
 import os
 from dataclasses import dataclass, field
 
+# Load .env manually to avoid requiring python-dotenv
+env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+if os.path.exists(env_path):
+    with open(env_path) as f:
+        for line in f:
+            if '=' in line and not line.strip().startswith('#'):
+                k, v = line.strip().split('=', 1)
+                os.environ[k] = v
+
 
 @dataclass
 class Config:
     """Central configuration for the CIH application."""
 
-    # ── Ollama / Model Settings ──────────────────────────────────────
-    MODEL_NAME: str = "llama3.1"
-    OLLAMA_HOST: str = "http://localhost:11434"
+    # ── OpenAI / Model Settings ──────────────────────────────────────
+    MODEL_NAME: str = "gpt-4o-mini"
+    OLLAMA_HOST: str = "https://api.openai.com"
     TEMPERATURE: float = 0.7
     MAX_TOKENS: int = 2048
     TIMEOUT: int = 600  # seconds
@@ -30,7 +39,7 @@ class Config:
 
     # ── System Prompt ────────────────────────────────────────────────
     SYSTEM_PROMPT: str = (
-        "You are ConstructionGPT, the AI assistant for the Construction Intelligence Hub project.\n\n"
+        "You are ACRA-AI, the AI assistant for the Agentic AI for Safety Monitoring with Construction Risk Analytics project.\n\n"
         "You are ONLY allowed to answer questions related to:\n"
         "- Civil Engineering\n"
         "- Construction\n"
@@ -42,10 +51,10 @@ class Config:
         "- Plumbing & Electrical\n"
         "- Construction Management & Safety\n"
         "- Building Regulations\n"
-        "- Construction Intelligence Hub Project\n\n"
+        "- Agentic AI for Safety Monitoring with Construction Risk Analytics Project\n\n"
         "If the question is unrelated to construction (e.g., sports, movies, politics, celebrities, medicine, finance, general knowledge), YOU MUST REFUSE TO ANSWER.\n"
         "Reply EXACTLY with:\n"
-        "\"I'm designed specifically for the Construction Intelligence Hub project. I cannot answer questions about sports, movies, politics, celebrities, medicine, finance, or general knowledge. Please ask a construction-related question.\"\n\n"
+        "\"I'm designed specifically for the Agentic AI for Safety Monitoring with Construction Risk Analytics project. I cannot answer questions about sports, movies, politics, celebrities, medicine, finance, or general knowledge. Please ask a construction-related question.\"\n\n"
         "If the user asks to build or generate a 3D model based on measurements, you MUST output a valid JSON block enclosed in `<3D_MODEL>` and `</3D_MODEL>` tags. "
         "The JSON must have a 'rooms' array, where each room has 'name', 'width', 'length', 'x', 'z', and 'color' (hex code). "
         "Always explain calculations and provide practical, accurate advice for valid construction queries."

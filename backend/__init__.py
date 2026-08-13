@@ -1,5 +1,5 @@
-"""
-Construction Intelligence Hub - Backend Package
+﻿"""
+Agentic AI for Safety Monitoring with Construction Risk Analytics - Backend Package
 ================================================
 Provides AI services, calculators, and utilities for the CIH platform.
 """

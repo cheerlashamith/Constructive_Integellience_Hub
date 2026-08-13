@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CIH - Administrator Dashboard</title>
+  <title>ACRA - Administrator Dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -35,7 +35,7 @@
   </header>
   <main>
     <h1>Administration Control Center</h1>
-    <p style="color:var(--muted);">Server-verified user metrics, AI task health, and local Ollama controls.</p>
+    <p style="color:var(--muted);">Server-verified user metrics, AI task health, and local Engine controls.</p>
     <div id="pageStatus" class="status">Authenticating administrator...</div>
 
     <section class="metrics">
@@ -47,10 +47,10 @@
 
     <div class="row">
       <section class="card">
-        <h2>Ollama Engine</h2>
+        <h2>AI Engine</h2>
         <p id="ollamaDetails">Loading engine status...</p>
-        <button id="startBtn"><i class="fa-solid fa-play"></i> Start</button>
-        <button id="restartBtn" class="restart"><i class="fa-solid fa-rotate"></i> Restart</button>
+        <button id="startBtn"><i class="fa-solid fa-play"></i> Start Engine</button>
+        <button id="restartBtn" class="restart"><i class="fa-solid fa-rotate"></i> Restart Engine</button>
         <div id="ollamaAction" class="status" style="display:none;"></div>
       </section>
       <section class="card">
@@ -102,11 +102,12 @@
       const output = document.getElementById('ollamaAction');
       const buttons = [document.getElementById('startBtn'), document.getElementById('restartBtn')];
       output.style.display = 'block';
-      output.textContent = `${action === 'start' ? 'Starting' : 'Restarting'} Ollama...`;
+      output.className = 'status';
+      output.textContent = `${action === 'start' ? 'Starting' : 'Restarting'} AI Engine...`;
       buttons.forEach(button => button.disabled = true);
       try {
         const data = await parse(await authenticatedFetch(`/api/admin/ollama/${action}`, { method:'POST' }));
-        output.textContent = `Ollama ${data.state}. Model ${data.model} is ${data.model_available ? 'available' : 'missing'}.`;
+        output.textContent = `Engine ${data.state}. Model ${data.model} is ${data.model_available ? 'available' : 'missing'}.`;
         output.className = 'status ready';
         await loadMetrics();
       } catch (error) {

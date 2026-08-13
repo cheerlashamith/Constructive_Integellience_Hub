@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CIH - Compliance Agent</title>
+  <title>ACRA - Compliance Agent</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="api-client.js"></script>
@@ -105,7 +105,7 @@
     <div class="sidebar-header">
       <a href="dashboard.html" class="brand-logo">
         <i class="fa-solid fa-helmet-safety"></i>
-        <div class="brand-title">CIH Terminal</div>
+        <div class="brand-title">ACRA Platform</div>
       </a>
       <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
     </div>
@@ -135,8 +135,10 @@
 
   <main id="main-wrapper">
     <header>
-      <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
-      <div style="font-weight: 600; color: var(--accent-secondary);">Compliance Monitoring Active</div>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <button class="toggle-sidebar-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div style="font-weight: 600; color: var(--accent-secondary);"><i class="fa-solid fa-clipboard-check" style="color:var(--accent-primary); margin-right:8px;"></i>AI Compliance Agent Active</div>
+      </div>
     </header>
 
     <div class="content-container">

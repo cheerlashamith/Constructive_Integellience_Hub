@@ -25,6 +25,7 @@ from backend.feature_services import (
     analyze_compliance,
     analyze_insurance,
     analyze_safety_sample,
+    generate_daily_report,
     generate_report,
     generate_themes,
     match_uploaded_sample,
@@ -91,6 +92,15 @@ class ReportRequest(BaseModel):
     prepared_by: str = Field(default="", max_length=200)
     report_date: str = Field(default="", max_length=100)
     notes: str = Field(default="", max_length=30_000)
+
+
+class DailyReportRequest(BaseModel):
+    report_date: str = Field(default="", max_length=100)
+    location: str = Field(default="", max_length=200)
+    weather: str = Field(default="", max_length=200)
+    manpower: str = Field(default="", max_length=100)
+    tasks_completed: str = Field(min_length=1, max_length=10_000)
+    issues: str = Field(default="None reported.", max_length=5_000)
 
 
 class ComplianceRequest(BaseModel):
@@ -211,6 +221,13 @@ def get_weather(city: str) -> Dict[str, Any]:
 def report_endpoint(request: ReportRequest) -> Dict[str, str]:
     data = request.model_dump()
     return task_manager.submit("report", lambda: generate_report(llama_service, data))
+
+
+@app.post("/api/daily-report")
+def daily_report_endpoint(request: DailyReportRequest) -> Dict[str, str]:
+    data = request.model_dump()
+    return task_manager.submit("daily_report", lambda: generate_daily_report(llama_service, data))
+
 
 
 @app.post("/api/compliance/analyze")
