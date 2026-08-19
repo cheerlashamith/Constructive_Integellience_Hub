@@ -1,4 +1,4 @@
-﻿"""Safe local Ollama process discovery, startup, restart, and status checks."""
+"""Safe local Ollama process discovery, startup, restart, and status checks."""
 
 from __future__ import annotations
 
@@ -20,6 +20,16 @@ class OllamaManager:
         self.config = config or Config()
 
     def status(self) -> Dict[str, Any]:
+        if "openai" in self.config.OLLAMA_HOST.lower():
+            has_key = bool(os.environ.get("OPENAI_API_KEY", "").strip())
+            return {
+                "state": "ready" if has_key else "degraded",
+                "running": True,
+                "model_available": has_key,
+                "model": self.config.MODEL_NAME,
+                "models": [self.config.MODEL_NAME],
+                "host": self.config.OLLAMA_HOST,
+            }
         try:
             response = requests.get(f"{self.config.OLLAMA_HOST}/api/tags", timeout=3)
             response.raise_for_status()

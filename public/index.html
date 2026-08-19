@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -241,6 +241,9 @@
             <button type="submit" id="submitBtn" class="btn-login">
                 Authenticate <i class="fa-solid fa-arrow-right-to-bracket"></i>
             </button>
+            <button type="button" id="demoBtn" class="btn-login" style="background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); margin-top: 12px; color: var(--text-main);">
+                Explore as Demo Engineer <i class="fa-solid fa-bolt" style="color: var(--primary);"></i>
+            </button>
             <div style="text-align: center; margin-top: 20px;">
                 <a href="#" id="toggleAuthMode" style="color: var(--primary); text-decoration: none; font-size: 0.9rem; font-weight: 500;">Don't have an account? Sign up</a>
             </div>
@@ -255,6 +258,14 @@
         import { supabase } from './auth.js';
 
         let isSignUp = false;
+
+        document.getElementById('demoBtn')?.addEventListener('click', function() {
+            localStorage.setItem('cih_guest_session', JSON.stringify({
+                access_token: 'demo_guest_token',
+                user: { id: 'demo_user', email: 'demo.engineer@cih-platform.com' }
+            }));
+            window.location.href = 'dashboard.html';
+        });
 
         document.getElementById('toggleAuthMode').addEventListener('click', function(e) {
             e.preventDefault();

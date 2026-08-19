@@ -316,7 +316,7 @@
 
     function buildPDFElement(r) {
       const el = document.createElement('div');
-      el.style.cssText = 'padding:40px;font-family:Arial,sans-serif;color:#0f172a;background:#fff;';
+      el.style.cssText = 'width: 800px; padding:40px;font-family:Arial,sans-serif;color:#0f172a;background:#fff;';
       const formatted = r.content
         .replace(/### (.+)/g, '<h4 style="color:#1e3a8a;margin:18px 0 8px;font-size:14px;">$1</h4>')
         .replace(/## (.+)/g, '<h3 style="color:#1e3a8a;margin:22px 0 10px;border-bottom:1px solid #e2e8f0;padding-bottom:5px;font-size:16px;">$1</h3>')
@@ -345,13 +345,16 @@
     }
 
     function savePDF(el, filename) {
+      // Set explicit width for off-screen rendering
+            
+      // Use html2pdf's native element cloning (no DOM append needed)
       html2pdf().set({
         margin: [12, 12, 12, 12],
         filename: filename,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
+        html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 800 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(el).save();
+      }).from(el.outerHTML).save();
     }
 
     function downloadCurrentPDF() {

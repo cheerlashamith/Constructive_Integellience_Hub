@@ -338,7 +338,7 @@
         .replace(/\n/g, '<br>');
 
       const el = document.createElement('div');
-      el.style.cssText = 'padding:40px;font-family:Arial,sans-serif;color:#0f172a;background:#fff;width:794px;';
+      el.style.cssText = 'width: 800px; padding:40px;font-family:Arial,sans-serif;color:#0f172a;background:#fff;width:794px;';
       el.innerHTML = `
         <div style="border-bottom:3px solid #1e3a8a;padding-bottom:16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;">
           <div>
@@ -376,21 +376,14 @@
         </div>`;
 
       // DOM-append fix for white PDF
-      el.style.position = 'fixed';
-      el.style.left = '-9999px';
-      el.style.top = '0';
-      el.style.zIndex = '-1000';
-      document.body.appendChild(el);
-
+                                    
       html2pdf().set({
         margin: [12, 12, 12, 12],
         filename: `Liability_Claim_Report_${Date.now()}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
+        html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0, scrollX: 0  },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(el).save().then(() => {
-        document.body.removeChild(el);
-      });
+      }).from(el.outerHTML).save();
     });
 
   </script>
