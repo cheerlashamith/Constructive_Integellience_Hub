@@ -1,24 +1,37 @@
 import { getCurrentUserProfile, requireAuth } from './auth.js';
 
-// Global Fetch Interceptor to catch Netlify 404 HTML errors on API routes
+// Global Fetch Interceptor to attach client settings and catch unexpected HTML errors on API routes
 const originalFetch = window.fetch;
 window.fetch = async function(...args) {
+  let [resource, config] = args;
+  const url = typeof resource === 'string' ? resource : resource?.url || '';
+
+  if (url.includes('/api/')) {
+    config = config || {};
+    const headers = new Headers(config.headers || {});
+    const customKey = localStorage.getItem('cih_openai_key');
+    if (customKey && !headers.has('x-openai-key')) {
+      headers.set('x-openai-key', customKey);
+    }
+    config.headers = headers;
+    args[1] = config;
+  }
+
   const response = await originalFetch.apply(this, args);
-  const url = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
-  
+
   if (url.includes('/api/')) {
     const contentType = response.headers.get('content-type') || '';
     if (contentType.includes('text/html')) {
-        const text = await response.clone().text();
-        if (text.trim().startsWith('<') && text.includes('html>')) {
-           return new Response(JSON.stringify({
-               detail: "Backend API not reachable. If deployed on Netlify, the Python backend must be hosted separately.",
-               message: "Backend API not reachable. If deployed on Netlify, the Python backend must be hosted separately."
-           }), {
-               status: 502,
-               headers: { 'Content-Type': 'application/json' }
-           });
-        }
+      const text = await response.clone().text();
+      if (text.trim().startsWith('<') && text.includes('html>')) {
+        return new Response(JSON.stringify({
+          detail: "API endpoint returned HTML error. Please check serverless functions deployment on Netlify.",
+          message: "API endpoint returned HTML error. Please check serverless functions deployment on Netlify."
+        }), {
+          status: 502,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
     }
   }
   return response;

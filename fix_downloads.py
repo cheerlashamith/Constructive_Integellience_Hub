@@ -40,11 +40,22 @@ new_generate_func = """function generateDailyReport(e) {
         </div>
       `;
 
+      // Attach off-screen so html2canvas can compute layout (fixes blank PDF bug)
+      element.style.position = 'fixed';
+      element.style.top = '-9999px';
+      element.style.left = '-9999px';
+      element.style.zIndex = '-9999';
+      document.body.appendChild(element);
+
       html2pdf().set({
-        margin: 15,
+        margin: [12, 12, 12, 12],
         filename: `Shift_Log_${date.replace(/\\//g,'-')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 800, scrollX: 0, scrollY: 0 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(element).save();
+      }).from(element).save().then(() => {
+        document.body.removeChild(element);
+      });
     }"""
 # Using regex to replace the function body
 content = re.sub(r'function generateDailyReport\(e\)\s*\{[\s\S]*?\}\s*(?=\window\.onload)', new_generate_func + '\n\n    ', content)
@@ -95,11 +106,22 @@ export_script = """
         <div style="white-space: pre-wrap; font-size: 14px; line-height: 1.6;">${formattedClaim}</div>
       `;
       
+      // Attach off-screen so html2canvas can compute layout (fixes blank PDF bug)
+      element.style.position = 'fixed';
+      element.style.top = '-9999px';
+      element.style.left = '-9999px';
+      element.style.zIndex = '-9999';
+      document.body.appendChild(element);
+
       html2pdf().set({
-        margin: 15,
+        margin: [12, 12, 12, 12],
         filename: 'Liability_Claim_Report.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0, scrollX: 0, windowWidth: 800 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(element).save();
+      }).from(element).save().then(() => {
+        document.body.removeChild(element);
+      });
     });
 """
 if "exportPdfBtn" not in content:

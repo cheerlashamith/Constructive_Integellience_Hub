@@ -60,6 +60,12 @@
 
   async function submitTask(url, body, options = {}) {
     const task = await json(url, body, options);
+    if (task && task.status === 'completed') {
+      return task.result !== undefined ? task.result : (task.response !== undefined ? task.response : task);
+    }
+    if (!task || !task.task_id) {
+      return task;
+    }
     return waitForTask(task.task_id, options);
   }
 

@@ -400,13 +400,29 @@
         });
         if (!res.ok) throw new Error(`Backend error: ${res.status}`);
         const data = await res.json();
+
+        if (data.status === 'completed' && (data.response || data.result)) {
+          hideLoading();
+          const responseText = String(data.response || data.result || '(No response)');
+          chatHistory.push({ role: 'assistant', content: responseText });
+          localStorage.setItem('aiChatContext', JSON.stringify(chatHistory));
+
+          const actionCard = getActionCard(query || '', responseText);
+          appendMessage('assistant', responseText, actionCard);
+
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+          btn.disabled = false;
+          currentTaskId = null;
+          return;
+        }
+
         currentTaskId = data.task_id;
         localStorage.setItem('pendingChatTaskId', data.task_id);
         localStorage.setItem('pendingChatQuery', query);
         pollChatStatus(data.task_id, query);
       } catch (err) {
         hideLoading();
-        appendMessage('assistant', '❌ Cannot reach the FastAPI backend. Make sure the server is running on port 8555.\n\nError: ' + err.message);
+        appendMessage('assistant', '❌ Could not reach the AI Engine.\n\nError: ' + err.message);
         btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
         btn.disabled = false;
         currentTaskId = null;

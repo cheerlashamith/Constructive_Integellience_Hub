@@ -476,16 +476,22 @@
     }
 
     function savePDF(el, filename) {
-      // Set explicit width for off-screen rendering
-            
-      // Use html2pdf's native element cloning (no DOM append needed)
+      // Attach off-screen so html2canvas can compute layout (fixes blank PDF bug)
+      el.style.position = 'fixed';
+      el.style.top = '-9999px';
+      el.style.left = '-9999px';
+      el.style.zIndex = '-9999';
+      document.body.appendChild(el);
+
       html2pdf().set({
         margin: [12, 12, 12, 12],
         filename: filename,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 800 },
+        html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 800, scrollX: 0, scrollY: 0 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(el.outerHTML).save();
+      }).from(el).save().then(() => {
+        document.body.removeChild(el);
+      });
     }
 
     function downloadMaterialPDF() { savePDF(buildMaterialPDFElement(), 'Material_Takeoff.pdf'); }
